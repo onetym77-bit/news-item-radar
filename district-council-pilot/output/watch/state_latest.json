@@ -79,7 +79,7 @@
         "5b362c710efe6020f999d093",
         "2fc4947571751c26e81667b4"
       ],
-      "last_successful_at_kst": "2026-11-29T12:56:01+09:00",
+      "last_successful_at_kst": "2026-11-30T13:30:11+09:00",
       "transport": "COUNCIL_WEBSITE_FALLBACK"
     },
     "gwanak": {
@@ -169,7 +169,7 @@
         "7632770571c5d71be72874e8",
         "722f8244ae0aea7b7d768ad0"
       ],
-      "last_successful_at_kst": "2026-11-29T12:56:01+09:00",
+      "last_successful_at_kst": "2026-11-30T13:30:11+09:00",
       "transport": "CLIK_OPEN_API"
     },
     "nowon": {
@@ -315,7 +315,7 @@
         "2798e5a41f5ed440743a905c",
         "6464108a075e871e8297d498"
       ],
-      "last_successful_at_kst": "2026-11-29T12:56:01+09:00",
+      "last_successful_at_kst": "2026-11-30T13:30:11+09:00",
       "transport": "CLIK_OPEN_API"
     },
     "mapo": {
@@ -427,7 +427,7 @@
         "94a4a5ffd419a2660700dc02",
         "7b323c4ef7bfdffc83401049"
       ],
-      "last_successful_at_kst": "2026-11-29T12:56:01+09:00",
+      "last_successful_at_kst": "2026-11-30T13:30:11+09:00",
       "transport": "COUNCIL_WEBSITE_FALLBACK"
     },
     "junggu": {
@@ -609,7 +609,7 @@
         "c0e46e13725e774ec2f725e3",
         "9066270a499e9776b5c8bb08"
       ],
-      "last_successful_at_kst": "2026-11-29T12:56:01+09:00",
+      "last_successful_at_kst": "2026-11-30T13:30:11+09:00",
       "transport": "CLIK_OPEN_API"
     },
     "seongbuk": {
@@ -710,7 +710,7 @@
         "a1196111a2b457314a389478",
         "6ca2193fbad4639a07519f40"
       ],
-      "last_successful_at_kst": "2026-11-29T12:56:01+09:00",
+      "last_successful_at_kst": "2026-11-30T13:30:11+09:00",
       "transport": "COUNCIL_WEBSITE_FALLBACK"
     },
     "gangbuk": {
@@ -784,7 +784,7 @@
         "8de3b3b5b7a7f1efe76a15fd",
         "72869bed41143abc850a2609"
       ],
-      "last_successful_at_kst": "2026-11-29T12:56:01+09:00",
+      "last_successful_at_kst": "2026-11-30T13:30:11+09:00",
       "transport": "COUNCIL_WEBSITE_FALLBACK"
     },
     "dobong": {
@@ -836,7 +836,7 @@
         "2663cc3fb3760c5f4430d018",
         "87e09658afa3617409b9a5e8"
       ],
-      "last_successful_at_kst": "2026-11-29T12:56:01+09:00",
+      "last_successful_at_kst": "2026-11-30T13:30:11+09:00",
       "transport": "COUNCIL_WEBSITE_FALLBACK"
     },
     "eunpyeong": {
@@ -892,7 +892,7 @@
         "3205705f4521aa21a03059dc",
         "aa5ff7791fe7874082282606"
       ],
-      "last_successful_at_kst": "2026-11-29T12:56:01+09:00",
+      "last_successful_at_kst": "2026-11-30T13:30:11+09:00",
       "transport": "COUNCIL_WEBSITE_FALLBACK"
     },
     "seodaemun": {
@@ -981,7 +981,7 @@
         "84c05655520762b0b747e63a",
         "b05b6c8dec810cfda5283150"
       ],
-      "last_successful_at_kst": "2026-11-29T12:56:01+09:00",
+      "last_successful_at_kst": "2026-11-30T13:30:11+09:00",
       "transport": "COUNCIL_WEBSITE_FALLBACK"
     },
     "gangseo": {
@@ -991,6 +991,7 @@
         "7a7d1d7cb308f49fb2664893",
         "86fd99ab14973086b8f65c9f",
         "6626ce071d47726a49af6345",
+        "c4fbdf50a05c32a83e21ae98",
         "0ff543dc3f9f67edb307d130",
         "ff4a53f1df48926cbc970f3e",
         "05b49fd7c636e2e087f942a2",
@@ -1082,9 +1083,10 @@
         "7a7d1d7cb308f49fb2664893",
         "86fd99ab14973086b8f65c9f",
         "6626ce071d47726a49af6345",
+        "c4fbdf50a05c32a83e21ae98",
         "0ff543dc3f9f67edb307d130"
       ],
-      "last_successful_at_kst": "2026-11-29T12:56:01+09:00",
+      "last_successful_at_kst": "2026-11-30T13:30:11+09:00",
       "transport": "COUNCIL_WEBSITE_FALLBACK"
     },
     "gwangjin": {
@@ -1175,7 +1177,7 @@
         "c9fa54b79ccebcaac1b38fbf",
         "0a4fe44c5223345a9e1362f0"
       ],
-      "last_successful_at_kst": "2026-11-29T12:56:01+09:00",
+      "last_successful_at_kst": "2026-11-30T13:30:11+09:00",
       "transport": "COUNCIL_WEBSITE_FALLBACK"
     },
     "jungnang": {
@@ -1275,7 +1277,7 @@
         "9a24d321df9b4e1d63335514",
         "3db3392423216d91bed18bf5"
       ],
-      "last_successful_at_kst": "2026-11-29T12:56:01+09:00",
+      "last_successful_at_kst": "2026-11-30T13:30:11+09:00",
       "transport": "CLIK_OPEN_API"
     },
     "guro": {
@@ -1397,7 +1399,7 @@
         "01372545337c7dd10858b761",
         "1c9f5973ffa6b4cd516ff48b"
       ],
-      "last_successful_at_kst": "2026-11-29T12:56:01+09:00",
+      "last_successful_at_kst": "2026-11-30T13:30:11+09:00",
       "transport": "CLIK_OPEN_API"
     },
     "geumcheon": {
@@ -1472,11 +1474,21 @@
         "0f3afb44180e254aca03021c",
         "407652117da25d19c84ee34b"
       ],
-      "last_successful_at_kst": "2026-11-29T12:56:01+09:00",
+      "last_successful_at_kst": "2026-11-30T13:30:11+09:00",
       "transport": "COUNCIL_WEBSITE_FALLBACK"
     },
     "dongjak": {
       "seen_keys": [
+        "d9193e6bdc0676bd5c9fd727",
+        "0e8643f7c8dc323f926d4e7c",
+        "6dd6bdef8a9cea244a4b3ab0",
+        "39dc35063b4408c4e61277d9",
+        "67f21bfb4ff55619e452c142",
+        "7ab76ed050966c3e7fac81ac",
+        "4bef7248447cbd259a35872b",
+        "d773e1f58fd42cbae9f6d330",
+        "f8a3ad6e81e2dd6342da4ba6",
+        "cd8ba74c9c0bd2bf3bdb0c43",
         "f575929b512fdfbd41b45ea9",
         "cb40936caa020059729c2b06",
         "73ee44af321322002a80193f",
@@ -1512,7 +1524,6 @@
         "17874ca88692f73183ce24b1",
         "2c4e561e179357cb0572441a",
         "9e11208755392d0d111c28ea",
-        "cd8ba74c9c0bd2bf3bdb0c43",
         "1db32490894bfd31333343f7",
         "0b8c6add91865171900ac633",
         "26a611592e40dcaeda1453f4",
@@ -1560,42 +1571,24 @@
         "4963b106e09abeea33f9bebc"
       ],
       "window_keys": [
-        "f575929b512fdfbd41b45ea9",
-        "cb40936caa020059729c2b06",
-        "73ee44af321322002a80193f",
-        "c6378424ad7afd207435f491",
-        "408e5509fa6fad9335ddb551",
-        "e16e85e119cb4129c8c3766f",
-        "9c08c0d68e17b66b2b0254fa",
-        "d102f950dead54750892662a",
-        "ac93427fb845a56b2cf9cefc",
-        "136c29b0a4846ee6263a0aaa",
-        "931362d2c15caed2dbc1b89a",
-        "58394401b5072dbc02741003",
-        "4f31394d01fd340ba9c376f0",
-        "76e2a973a8fd169e527a365d",
-        "beefdb3760c8dc2f3cfab77a",
-        "3736d292422a1e414419fb54",
-        "0747b27f4cea6f4e94fb81eb",
-        "de7f0e3fb7419000ec503f09",
-        "ba5a4758d83660f77833b1bd",
-        "289a600dfae35753d5e5aa6b"
+        "d9193e6bdc0676bd5c9fd727",
+        "0e8643f7c8dc323f926d4e7c",
+        "6dd6bdef8a9cea244a4b3ab0",
+        "39dc35063b4408c4e61277d9",
+        "67f21bfb4ff55619e452c142",
+        "7ab76ed050966c3e7fac81ac",
+        "4bef7248447cbd259a35872b",
+        "d773e1f58fd42cbae9f6d330",
+        "f8a3ad6e81e2dd6342da4ba6",
+        "cd8ba74c9c0bd2bf3bdb0c43"
       ],
-      "last_successful_at_kst": "2026-11-29T12:56:01+09:00",
-      "transport": "CLIK_OPEN_API"
+      "last_successful_at_kst": "2026-11-30T13:30:11+09:00",
+      "transport": "COUNCIL_WEBSITE_FALLBACK"
     },
     "seocho": {
       "seen_keys": [
-        "973d9496d8f71b63f9ae5b3b",
-        "c193ee316327f35d2198da1b",
-        "774a486e75577a830e50696c",
-        "fbba935b6d841aa89e4af242",
-        "6443dd32e2c660d2ab4db024",
-        "69acb5738ce875d37355ee21",
-        "ee85f32a11830134172adc66",
-        "6569ccbeb16a12246a9ba2d5",
-        "431a34a5566a5bc39ebaac04",
-        "b4d52f3a9188ea6fb664dfb8",
+        "fb3319c49c40d01751693ed7",
+        "afadb8709dc84cdc5dabb9d7",
         "e19f1cecf14d16190ad3821a",
         "74a3a027e925b2723f77f0ee",
         "2de85b8bba39242b84ba59c1",
@@ -1614,6 +1607,16 @@
         "990590d1337bf938ac6bba97",
         "021633a755713da14d61385b",
         "2447d10455e102b382d0e73d",
+        "973d9496d8f71b63f9ae5b3b",
+        "c193ee316327f35d2198da1b",
+        "774a486e75577a830e50696c",
+        "fbba935b6d841aa89e4af242",
+        "6443dd32e2c660d2ab4db024",
+        "69acb5738ce875d37355ee21",
+        "ee85f32a11830134172adc66",
+        "6569ccbeb16a12246a9ba2d5",
+        "431a34a5566a5bc39ebaac04",
+        "b4d52f3a9188ea6fb664dfb8",
         "31b467b3303eb8a9e7269640",
         "46c0deb0e5c0a64aa36b2626",
         "875ff3ff14b0806250f5940c",
@@ -1685,19 +1688,29 @@
         "f7414a509181c0b26c91a653"
       ],
       "window_keys": [
-        "973d9496d8f71b63f9ae5b3b",
-        "c193ee316327f35d2198da1b",
-        "774a486e75577a830e50696c",
-        "fbba935b6d841aa89e4af242",
-        "6443dd32e2c660d2ab4db024",
-        "69acb5738ce875d37355ee21",
-        "ee85f32a11830134172adc66",
-        "6569ccbeb16a12246a9ba2d5",
-        "431a34a5566a5bc39ebaac04",
-        "b4d52f3a9188ea6fb664dfb8"
+        "fb3319c49c40d01751693ed7",
+        "afadb8709dc84cdc5dabb9d7",
+        "e19f1cecf14d16190ad3821a",
+        "74a3a027e925b2723f77f0ee",
+        "2de85b8bba39242b84ba59c1",
+        "7e229ff64d7fbab94dc26cf0",
+        "16155fc4525d5927129336e5",
+        "6f2800724d11971271f58dad",
+        "b98da7d76c235c8041356fec",
+        "5b5e95e56c5da9a4c54a3504",
+        "ef9f6d4547168736f7e16970",
+        "5d4c79ba371fc9ff46e12349",
+        "3db52fbcd4015e9d2b4e4ae7",
+        "6bedc496a1c55e95192d348e",
+        "bbe8357dc36660a53ae57406",
+        "9b55b9a5438c5e3545241427",
+        "aafa58844535bd9b0211fb20",
+        "990590d1337bf938ac6bba97",
+        "021633a755713da14d61385b",
+        "2447d10455e102b382d0e73d"
       ],
-      "last_successful_at_kst": "2026-11-29T12:56:01+09:00",
-      "transport": "COUNCIL_WEBSITE_FALLBACK"
+      "last_successful_at_kst": "2026-11-30T13:30:11+09:00",
+      "transport": "CLIK_OPEN_API"
     },
     "songpa": {
       "seen_keys": [
@@ -1829,7 +1842,7 @@
         "bde5b47ae75406df9f18a83a",
         "0af8649fd768d7a218028d80"
       ],
-      "last_successful_at_kst": "2026-11-29T12:56:01+09:00",
+      "last_successful_at_kst": "2026-11-30T13:30:11+09:00",
       "transport": "CLIK_OPEN_API"
     },
     "gangdong": {
@@ -1838,7 +1851,10 @@
         "2e5a2b23208dfe34e093574a",
         "fa14964c15844b2e313c148f",
         "f9872908fdcc13bb25e24484",
+        "ff686f353151c3404fcdfab4",
+        "4357b6ab72aa3cc8d876597c",
         "e225f2540966c81eb3485c9a",
+        "10dafd06bba3ce18926fda99",
         "9b1e2d33c0314816437746c3",
         "b5331e0cd7c66877182bec4b",
         "66d4b1aaa4f2dced1709af47",
@@ -1899,10 +1915,13 @@
         "2e5a2b23208dfe34e093574a",
         "fa14964c15844b2e313c148f",
         "f9872908fdcc13bb25e24484",
+        "ff686f353151c3404fcdfab4",
+        "4357b6ab72aa3cc8d876597c",
         "e225f2540966c81eb3485c9a",
+        "10dafd06bba3ce18926fda99",
         "9b1e2d33c0314816437746c3"
       ],
-      "last_successful_at_kst": "2026-11-26T14:27:17+09:00",
+      "last_successful_at_kst": "2026-11-30T13:30:11+09:00",
       "transport": "COUNCIL_WEBSITE_FALLBACK"
     },
     "jongno": {
@@ -2001,7 +2020,7 @@
         "a2def054538ce19aaa0b940d",
         "a1d99470138a9956ad855916"
       ],
-      "last_successful_at_kst": "2026-11-29T12:56:01+09:00",
+      "last_successful_at_kst": "2026-11-30T13:30:11+09:00",
       "transport": "COUNCIL_WEBSITE_FALLBACK"
     },
     "dongdaemun": {
@@ -2078,7 +2097,7 @@
         "ac7faa554891e2535f5dd2e0",
         "54456b4c822a9109974c2325"
       ],
-      "last_successful_at_kst": "2026-11-29T12:56:01+09:00",
+      "last_successful_at_kst": "2026-11-30T13:30:11+09:00",
       "transport": "COUNCIL_WEBSITE_FALLBACK"
     },
     "yeongdeungpo": {
@@ -2141,7 +2160,7 @@
         "d35c998793b9edaecb3ab3f1",
         "6e95645115d4605654427694"
       ],
-      "last_successful_at_kst": "2026-11-29T12:56:01+09:00",
+      "last_successful_at_kst": "2026-11-30T13:30:11+09:00",
       "transport": "COUNCIL_WEBSITE_FALLBACK"
     },
     "yangcheon": {
@@ -2245,7 +2264,7 @@
         "d9cb404914371f168f661468",
         "91c79195de381e922962af08"
       ],
-      "last_successful_at_kst": "2026-11-29T12:56:01+09:00",
+      "last_successful_at_kst": "2026-11-30T13:30:11+09:00",
       "transport": "COUNCIL_WEBSITE_FALLBACK"
     },
     "seongdong": {
@@ -2306,12 +2325,12 @@
         "1d2504825b82a1989e39046b",
         "6590f7db022df19c3944df9a"
       ],
-      "last_successful_at_kst": "2026-11-29T12:56:01+09:00",
+      "last_successful_at_kst": "2026-11-30T13:30:11+09:00",
       "transport": "COUNCIL_WEBSITE_FALLBACK"
     }
   },
   "last_run": {
-    "collected_at_kst": "2026-11-29T12:56:01+09:00",
+    "collected_at_kst": "2026-11-30T13:30:11+09:00",
     "coverage": "FIRST_PAGE_VISIBLE_WINDOW_ONLY",
     "question_output": "NONE",
     "briefing_output": "NONE",
@@ -2419,10 +2438,10 @@
       {
         "id": "gangbuk",
         "name": "강북구",
-        "status": "BASELINE_ROUTE_CHANGED",
+        "status": "NO_NEW_IN_VISIBLE_WINDOW",
         "listed": 10,
         "visible": 10,
-        "new_count": null,
+        "new_count": 0,
         "candidates": [],
         "transport": "COUNCIL_WEBSITE_FALLBACK",
         "api_fallback_reason": "API_STALE"
@@ -2475,14 +2494,14 @@
         "id": "gangseo",
         "name": "강서구",
         "status": "NEW_IN_VISIBLE_WINDOW",
-        "listed": 6,
-        "visible": 6,
+        "listed": 7,
+        "visible": 7,
         "new_count": 1,
         "candidates": [
           {
-            "key": "0ff543dc3f9f67edb307d130",
-            "url": "https://gsc.gangseo.seoul.kr/meeting/confer/popup.do?ntime=325&contype=4&subtype=3&num=2&istemp=1",
-            "meeting_date": "2026-11-18"
+            "key": "c4fbdf50a05c32a83e21ae98",
+            "url": "https://gsc.gangseo.seoul.kr/meeting/confer/popup.do?ntime=325&contype=4&subtype=2&num=6&istemp=1",
+            "meeting_date": "2026-11-24"
           }
         ],
         "transport": "COUNCIL_WEBSITE_FALLBACK",
@@ -2557,17 +2576,6 @@
       {
         "id": "dongjak",
         "name": "동작구",
-        "status": "NO_NEW_IN_VISIBLE_WINDOW",
-        "listed": 4133,
-        "visible": 20,
-        "new_count": 0,
-        "candidates": [],
-        "transport": "CLIK_OPEN_API",
-        "api_fallback_reason": ""
-      },
-      {
-        "id": "seocho",
-        "name": "서초구",
         "status": "BASELINE_ROUTE_CHANGED",
         "listed": 10,
         "visible": 10,
@@ -2575,6 +2583,17 @@
         "candidates": [],
         "transport": "COUNCIL_WEBSITE_FALLBACK",
         "api_fallback_reason": "API_STALE"
+      },
+      {
+        "id": "seocho",
+        "name": "서초구",
+        "status": "BASELINE_ROUTE_CHANGED",
+        "listed": 4858,
+        "visible": 20,
+        "new_count": null,
+        "candidates": [],
+        "transport": "CLIK_OPEN_API",
+        "api_fallback_reason": ""
       },
       {
         "id": "songpa",
@@ -2590,11 +2609,27 @@
       {
         "id": "gangdong",
         "name": "강동구",
-        "status": "UNKNOWN_COLLECTION",
-        "listed": null,
-        "visible": 0,
-        "new_count": null,
-        "candidates": [],
+        "status": "NEW_IN_VISIBLE_WINDOW",
+        "listed": 9,
+        "visible": 9,
+        "new_count": 3,
+        "candidates": [
+          {
+            "key": "ff686f353151c3404fcdfab4",
+            "url": "https://council.gangdong.go.kr/meeting/confer/popup.do?ntime=327&contype=4&subtype=1&num=2&istemp=1",
+            "meeting_date": "2026-11-20"
+          },
+          {
+            "key": "4357b6ab72aa3cc8d876597c",
+            "url": "https://council.gangdong.go.kr/meeting/confer/popup.do?ntime=327&contype=4&subtype=2&num=1&istemp=1",
+            "meeting_date": "2026-11-18"
+          },
+          {
+            "key": "10dafd06bba3ce18926fda99",
+            "url": "https://council.gangdong.go.kr/meeting/confer/popup.do?ntime=327&contype=4&subtype=3&num=5&istemp=1",
+            "meeting_date": "2026-11-23"
+          }
+        ],
         "transport": "COUNCIL_WEBSITE_FALLBACK",
         "api_fallback_reason": "ClikAPIError"
       }
