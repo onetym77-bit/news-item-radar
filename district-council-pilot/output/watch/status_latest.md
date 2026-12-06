@@ -1,6 +1,6 @@
 # 서울 25개 구의회 얇은 관측
 
-관측 시각: 2026-12-05T13:43:26+09:00
+관측 시각: 2026-12-06T13:17:29+09:00
 
 공식 최근목록의 첫 화면만 비교합니다. 회의일은 게시일이 아닙니다.
 첫 관측은 신규로 세지 않으며 접속 실패는 자료 0건이 아닙니다.
@@ -11,13 +11,13 @@ API와 의회 홈페이지 사이에서 경로가 바뀐 첫 관측도 기준선
 | 구 | 수집 경로 | 목록 확인 | 관측 | 확인 범위 내 신규 | 상태 |
 |---|---|---:|---:|---:|---|
 | 강남구 | 의회 홈페이지 | 10 | 10 | 0 | NO_NEW_IN_VISIBLE_WINDOW |
-| 관악구 | 지방의정포털 API | 5665 | 20 | 0 | NO_NEW_IN_VISIBLE_WINDOW |
+| 관악구 | 의회 홈페이지 | 10 | 10 | - | BASELINE_ROUTE_CHANGED |
 | 노원구 | 의회 홈페이지 | 10 | 10 | 0 | NO_NEW_IN_VISIBLE_WINDOW |
 | 마포구 | 의회 홈페이지 | 10 | 10 | 0 | NO_NEW_IN_VISIBLE_WINDOW |
 | 성동구 | 의회 홈페이지 | 10 | 10 | 0 | NO_NEW_IN_VISIBLE_WINDOW |
-| 종로구 | 의회 홈페이지 | - | 0 | - | UNKNOWN_COLLECTION |
+| 종로구 | 의회 홈페이지 | 10 | 10 | 0 | NO_NEW_IN_VISIBLE_WINDOW |
 | 중구 | 의회 홈페이지 | - | 0 | - | UNKNOWN_COLLECTION |
-| 용산구 | 지방의정포털 API | 3803 | 20 | 0 | NO_NEW_IN_VISIBLE_WINDOW |
+| 용산구 | 의회 홈페이지 | 10 | 10 | - | BASELINE_ROUTE_CHANGED |
 | 성북구 | 의회 홈페이지 | 10 | 10 | 0 | NO_NEW_IN_VISIBLE_WINDOW |
 | 강북구 | 의회 홈페이지 | 10 | 10 | 0 | NO_NEW_IN_VISIBLE_WINDOW |
 | 도봉구 | 의회 홈페이지 | 2 | 2 | 0 | NO_NEW_IN_VISIBLE_WINDOW |
@@ -31,11 +31,7 @@ API와 의회 홈페이지 사이에서 경로가 바뀐 첫 관측도 기준선
 | 구로구 | 의회 홈페이지 | 8 | 8 | 0 | NO_NEW_IN_VISIBLE_WINDOW |
 | 금천구 | 의회 홈페이지 | 10 | 10 | 0 | NO_NEW_IN_VISIBLE_WINDOW |
 | 영등포구 | 의회 홈페이지 | 15 | 15 | 0 | NO_NEW_IN_VISIBLE_WINDOW |
-| 동작구 | 지방의정포털 API | 4138 | 20 | 0 | NO_NEW_IN_VISIBLE_WINDOW |
+| 동작구 | 의회 홈페이지 | 10 | 10 | - | BASELINE_ROUTE_CHANGED |
 | 서초구 | 의회 홈페이지 | 10 | 10 | 0 | NO_NEW_IN_VISIBLE_WINDOW |
 | 송파구 | 의회 홈페이지 | 10 | 10 | 0 | NO_NEW_IN_VISIBLE_WINDOW |
-| 강동구 | 의회 홈페이지 | 9 | 9 | 1 | NEW_IN_VISIBLE_WINDOW |
-
-## 강동구 · NEW_IN_VISIBLE_WINDOW
-
-- 2026-12-02 · [공식 회의록](https://council.gangdong.go.kr/meeting/confer/popup.do?ntime=327&contype=1&subtype=0&num=2&istemp=1)
+| 강동구 | 의회 홈페이지 | - | 0 | - | UNKNOWN_COLLECTION |
