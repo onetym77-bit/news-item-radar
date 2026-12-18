@@ -1,0 +1,117 @@
+name: Council meeting monitor (two-stage, capped)
+
+on:
+  workflow_run:
+    workflows: ["Watch 25 district council list windows"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "council-monitor-v1/*.py"
+      - ".github/workflows/council-monitor.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: council-monitor
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Offline tests (no model call)
+        run: python -X utf8 -m unittest discover -s council-monitor-v1 -p 'test_*.py' -v
+
+  monitor:
+    needs: test
+    # Paid calls only from main, after the watch succeeded or by hand.
+    if: >-
+      ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' &&
+          (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install the Anthropic SDK
+        run: python -m pip install --quiet anthropic
+      - name: Read new minutes and judge in two stages
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          COUNCIL_MONITOR_MONTHLY_CAP_USD: "15"
+        run: python -X utf8 council-monitor-v1/monitor.py
+      - name: Show the digest
+        run: cat council-monitor-v1/output/digest_latest.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: council-monitor-${{ github.run_id }}
+          path: |
+            council-monitor-v1/output/history.json
+            council-monitor-v1/output/spend.json
+            council-monitor-v1/output/tips_latest.json
+            council-monitor-v1/output/digest_latest.md
+          if-no-files-found: error
+          retention-days: 14
+
+  persist-main:
+    needs: monitor
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          fetch-depth: 1
+      - uses: actions/download-artifact@v8
+        with:
+          name: council-monitor-${{ github.run_id }}
+          path: council-monitor-v1/output
+      - name: Verify outputs and protected ledgers
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          tips = json.loads(Path("council-monitor-v1/output/tips_latest.json").read_text(encoding="utf-8"))
+          assert tips["schema"] == 1 and tips["article_gate"] == "NOT_EVALUATED"
+          PY
+          git diff --exit-code -- agent-system-v1/ITEM_LEDGER.csv
+          git diff --exit-code -- agent-system-v1/QUESTION_QUALITY_AUDIT.csv
+      - name: Persist explicit allowlist only
+        shell: bash
+        run: |
+          git config user.name "news-item-radar-bot"
+          git config user.email "news-item-radar-bot@users.noreply.github.com"
+          git add -f council-monitor-v1/output/history.json council-monitor-v1/output/spend.json \
+            council-monitor-v1/output/tips_latest.json council-monitor-v1/output/digest_latest.md
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git commit -m "Record council monitor tips for run $GITHUB_RUN_ID"
+          for attempt in 1 2 3 4; do
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            git pull --rebase origin main
+            sleep $((attempt * 5))
+          done
+          exit 1

@@ -13,6 +13,12 @@
 
 새 서울 원자료 예약은 기존 매일 브리핑 안의 수집을 대체한다. 재구축 기간에는 데이터를 유지하되 새 추천은 생성하지 않는다. 수집 소스의 실제 접근 성공 여부는 각 실행 결과로 확인한다. 실행 시작 시각과 결과 준비 시각은 다르다.
 
+## 승인된 유료 해석 (2026-12-18, 기자 승인)
+
+| 워크플로우 | 실행 | 범위 |
+| --- | --- | --- |
+| Council meeting monitor (two-stage, capped) | 구의회 관측이 main에서 성공한 직후, 또는 수동 | 새로 관측된 구의회 회의록을 claude-haiku-5-5가 전문 읽고 회의당 최대 3건 선별(원문 인용 불일치 시 폐기), claude-sonnet-5-5가 상위 30건을 기자 기준으로 판정. 월 비용 상한 $15(`spend.json`), `ANTHROPIC_API_KEY` 없으면 호출 없음. 장부·판정 큐·브리핑을 수정하지 않음. |
+
 ## 제거한 중복·시험 예약
 
 `daily-briefing.yml`, `editorial-brief-v2.yml`, `editorial-v4-fresh-cycle.yml`, `source-onboarding-audit-l4-shadow.yml`, `construction-watch-pilot.yml`, `app-ui-data.yml`의 `schedule`을 제거했다.
