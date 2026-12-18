@@ -116,6 +116,8 @@
 | 응답소 시험 수동 실행·두 파생파일 저장 | .github/workflows/eungdapso-stats-pilot.yml |
 | 건설알림이 변화 관측 시험(일일 브리핑 미편입) | construction-watch-pilot/watch.py |
 | 건설알림이 시험 예약·파생 상태 저장 | .github/workflows/construction-watch-pilot.yml |
+| 서울 고시·공고 변경 감시 시험(모델 없음, 일일 브리핑 미편입) | notice-watch-pilot/watch.py, notice-watch-pilot/test_watch.py |
+| 고시·공고 변경 감시 매일 07:10 예약·파생 상태와 요약 저장 | .github/workflows/notice-watch-pilot.yml |
 | 시민제안 문장 형식 분류 시험(일일 브리핑 미편입) | citizen-proposal-pilot/watch.py |
 | 응답소 공개 민원사례 L2 본문 표본(질문·자동 승격 금지) | community-signal-pilot/collect_public_complaints.py |
 | 시민제안 시험 수동·PR 읽기 전용 실행 | .github/workflows/citizen-proposal-pilot.yml |
