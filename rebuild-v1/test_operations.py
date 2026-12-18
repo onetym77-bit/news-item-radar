@@ -31,23 +31,17 @@ class OperationsTests(unittest.TestCase):
         })
 
     def test_no_workflow_injects_a_paid_model_secret(self):
-        # 2026-12-18: the reporter approved one capped paid path, the council monitor.
-        allowed = {'council-monitor.yml'}
         for path in WORKFLOWS.glob('*.yml'):
             document = workflow(path.name)
             self.assertIsInstance(document['jobs'], dict, path.name)
             self.assertNotIn('secrets.OPENAI_API_KEY', path.read_text(encoding='utf-8'), path.name)
-            if path.name not in allowed:
-                self.assertNotIn('secrets.ANTHROPIC_API_KEY', path.read_text(encoding='utf-8'), path.name)
+            self.assertNotIn('secrets.ANTHROPIC_API_KEY', path.read_text(encoding='utf-8'), path.name)
 
-    def test_council_monitor_is_capped_and_main_only(self):
-        document = workflow('council-monitor.yml')
-        self.assertNotIn('schedule', events(document))
-        job = document['jobs']['monitor']
-        self.assertIn("github.ref == 'refs/heads/main'", job['if'])
-        self.assertIn("github.event_name != 'pull_request'", job['if'])
-        env = next(step['env'] for step in job['steps'] if 'monitor.py' in step.get('run', ''))
-        self.assertLessEqual(float(env['COUNCIL_MONITOR_MONTHLY_CAP_USD']), 20)
+    def test_council_minutes_collection_never_commits_minute_text(self):
+        text = (WORKFLOWS / 'council-monitor.yml').read_text(encoding='utf-8')
+        self.assertNotIn('schedule', events(workflow('council-monitor.yml')))
+        persist = text.split('persist-main:', 1)[1]
+        self.assertNotIn('minutes_latest.jsonl.gz', persist)
 
     def test_paid_jobs_cannot_run_from_dispatch_or_schedule(self):
         checks = {
