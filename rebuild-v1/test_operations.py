@@ -27,7 +27,7 @@ class OperationsTests(unittest.TestCase):
         }
         self.assertEqual(scheduled, {
             'collect-signals.yml', 'district-council-watch.yml', 'collect-source-feed.yml',
-            'notice-watch-pilot.yml',
+            'notice-watch-pilot.yml', 'cross-check.yml',
         })
 
     def test_no_workflow_injects_a_paid_model_secret(self):
