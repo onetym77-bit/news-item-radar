@@ -31,6 +31,20 @@ class CollectTests(unittest.TestCase):
         self.assertEqual(history["keys"], ["b" * 24])
 
 
+class WindowTests(unittest.TestCase):
+    def test_window_adds_recent_unseen_and_skips_old_or_seen(self):
+        from datetime import date
+        sources = {"gangnam": {"id": "gangnam", "name": "강남구"}}
+        records = [{"key": "c" * 24, "url": "https://x/3", "meeting_date": "2026-12-20"},
+                   {"key": "d" * 24, "url": "https://x/4", "meeting_date": "2026-09-01"},
+                   {"key": "a" * 24, "url": "https://x/1", "meeting_date": "2026-12-01"}]
+        rows = collect.window_documents(sources, {"keys": ["a" * 24]}, date(2026, 12, 28),
+                                        lambda s: {"records": records})
+        self.assertEqual([r["key"] for r in rows], ["c" * 24])
+        merged = collect.merge_rows(collect.pending_documents(WATCH, {"keys": []}), rows)
+        self.assertEqual([r["meeting_date"] for r in merged], ["2026-12-20", "2026-12-03", "2026-12-01"])
+
+
 class QuoteTests(unittest.TestCase):
     def test_quote_check_ignores_whitespace_and_rejects_inventions(self):
         self.assertTrue(verify_quotes.quote_found("공영주차장한면을 만드는 데 7억", BODY))

@@ -16,7 +16,7 @@ import argparse
 import gzip
 import json
 import sys
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -32,6 +32,7 @@ BUNDLE = OUT / "minutes_latest.jsonl.gz"
 SUMMARY = OUT / "collect_latest.json"
 KST = ZoneInfo("Asia/Seoul")
 MAX_DOCS = 40
+WINDOW_DAYS = 45
 HISTORY_LIMIT = 3000
 
 
@@ -55,6 +56,48 @@ def pending_documents(watch_state, history, limit=MAX_DOCS):
                          "source_id": source["id"], "source_name": source["name"]})
     rows.sort(key=lambda r: (r.get("meeting_date") or ""), reverse=True)
     return rows[:limit]
+
+
+def window_documents(sources, history, today, observe, days=WINDOW_DAYS):
+    """Recent documents visible on each council's own list, not yet collected.
+
+    This does not depend on the watch's last run, so minutes are not lost
+    when the watch finds them before this step exists or runs late.
+    """
+    done = set(history.get("keys", []))
+    rows = []
+    for source in sources.values():
+        observed = observe(source)
+        for record in observed.get("records", []):
+            when = record.get("meeting_date") or ""
+            try:
+                age = (today - date.fromisoformat(when)).days
+            except ValueError:
+                continue
+            if record["key"] in done or not 0 <= age <= days:
+                continue
+            rows.append({"key": record["key"], "url": record["url"], "meeting_date": when,
+                         "source_id": source["id"], "source_name": source["name"]})
+    return rows
+
+
+def merge_rows(*groups, limit=MAX_DOCS):
+    seen, rows = set(), []
+    for group in groups:
+        for row in group:
+            if row["key"] not in seen:
+                seen.add(row["key"])
+                rows.append(row)
+    rows.sort(key=lambda r: (r.get("meeting_date") or ""), reverse=True)
+    return rows[:limit]
+
+
+def observe_window(source):  # pragma: no cover - network
+    from watch_new_minutes import observe_website
+    try:
+        return observe_website(source, limit=10)
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return {"records": []}
 
 
 def fetch_body(row, sources):  # pragma: no cover - network
@@ -93,8 +136,10 @@ def main(argv=None):
     args = parser.parse_args(argv)
     observed_at = datetime.now(KST).replace(microsecond=0)
     history = read_json(HISTORY, {"schema": 1, "keys": []})
-    rows = pending_documents(read_json(WATCH, {}), history, min(args.max_docs, MAX_DOCS))
     sources = {s["id"]: s for s in json.loads(SOURCES.read_text(encoding="utf-8"))}
+    limit = min(args.max_docs, MAX_DOCS)
+    rows = merge_rows(pending_documents(read_json(WATCH, {}), history, limit),
+                      window_documents(sources, history, observed_at.date(), observe_window), limit=limit)
     bundle, missing = collect(rows, history, lambda row: fetch_body(row, sources))
     OUT.mkdir(parents=True, exist_ok=True)
     with gzip.open(BUNDLE, "wt", encoding="utf-8") as handle:

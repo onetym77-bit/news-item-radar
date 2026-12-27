@@ -84,7 +84,8 @@ jobs:
           assert state["schema"] == 1
           assert state["last_run"]["article_gate"] == "NOT_EVALUATED"
           assert state["last_run"]["model_calls"] == 0
-          assert set(state["last_run"]["counts"]) == {"SEOUL_NOTICE", "URBAN_READING"}
+          assert set(state["last_run"]["counts"]) <= {"SEOUL_NOTICE", "URBAN_READING"}
+          assert state["last_run"]["counts"]
           PY
           git diff --exit-code -- agent-system-v1/ITEM_LEDGER.csv
           git diff --exit-code -- agent-system-v1/QUESTION_QUALITY_AUDIT.csv

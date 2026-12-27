@@ -101,6 +101,16 @@ class CompareTests(unittest.TestCase):
         _state, events = self.run_twice(first, second)
         self.assertEqual(events, [])
 
+    def test_failed_source_keeps_previous_records(self):
+        rows = watch.parse_seoul_rows(ROWS)
+        u1 = watch.urban_record(urban())
+        first = {"SEOUL_NOTICE": (rows, watch.window_of(rows)),
+                 "URBAN_READING": ([u1], {"safe_begin": "2026-11-10"})}
+        second = {"SEOUL_NOTICE": (rows, watch.window_of(rows))}  # urban portal failed
+        state, events = self.run_twice(first, second)
+        self.assertEqual(events, [])
+        self.assertIn("URBAN_READING|11350ANN202612160001", state["records"])
+
     def test_digest_lists_renotice_and_hides_routine(self):
         rows = watch.parse_seoul_rows(ROWS)
         u1 = watch.urban_record(urban())
