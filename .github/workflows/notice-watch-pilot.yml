@@ -1,0 +1,109 @@
+name: Watch Seoul notice changes (pilot)
+
+on:
+  schedule:
+    - cron: "10 7 * * *"
+      timezone: "Asia/Seoul"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "notice-watch-pilot/*.py"
+      - ".github/workflows/notice-watch-pilot.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: notice-watch-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  collect-and-compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      contents: read
+    steps:
+      - name: Check out without write credentials
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Test the watch offline
+        run: python -X utf8 -m unittest discover -s notice-watch-pilot -p 'test_*.py' -v
+      - name: Observe two official notice lists and compare prior state
+        run: python -X utf8 notice-watch-pilot/watch.py
+      - name: Show the digest
+        run: sed -n '1,200p' notice-watch-pilot/output/digest_latest.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload only the derived state and digest
+        uses: actions/upload-artifact@v7
+        with:
+          name: notice-watch-${{ github.run_id }}
+          path: |
+            notice-watch-pilot/output/state_latest.json
+            notice-watch-pilot/output/digest_latest.md
+          if-no-files-found: error
+          retention-days: 7
+      - name: Preserve access failure without changing prior state
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: notice-watch-failure-${{ github.run_id }}
+          path: notice-watch-pilot/output/access_failure_latest.json
+          if-no-files-found: ignore
+          retention-days: 7
+
+  persist-main:
+    needs: collect-and-compare
+    if: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    permissions:
+      contents: write
+    steps:
+      - name: Check out exact tested main commit
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+      - name: Download exact derived package
+        uses: actions/download-artifact@v8
+        with:
+          name: notice-watch-${{ github.run_id }}
+          path: notice-watch-pilot/output
+      - name: Verify derived state and protected ledgers
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          state = json.loads(Path("notice-watch-pilot/output/state_latest.json").read_text(encoding="utf-8"))
+          assert state["schema"] == 1
+          assert state["last_run"]["article_gate"] == "NOT_EVALUATED"
+          assert state["last_run"]["model_calls"] == 0
+          assert set(state["last_run"]["counts"]) == {"SEOUL_NOTICE", "URBAN_READING"}
+          PY
+          git diff --exit-code -- agent-system-v1/ITEM_LEDGER.csv
+          git diff --exit-code -- agent-system-v1/QUESTION_QUALITY_AUDIT.csv
+      - name: Persist explicit allowlist only
+        shell: bash
+        run: |
+          git config user.name "news-item-radar-bot"
+          git config user.email "news-item-radar-bot@users.noreply.github.com"
+          git add -f notice-watch-pilot/output/state_latest.json
+          git add -f notice-watch-pilot/output/digest_latest.md
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git commit -m "Record Seoul notice changes for run $GITHUB_RUN_ID"
+          for attempt in 1 2 3 4; do
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            git pull --rebase origin main
+            sleep $((attempt * 5))
+          done
+          exit 1

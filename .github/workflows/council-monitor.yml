@@ -1,0 +1,114 @@
+name: Council minutes collection for judging
+
+on:
+  workflow_run:
+    workflows: ["Watch 25 district council list windows"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "council-monitor-v1/*.py"
+      - ".github/workflows/council-monitor.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: council-monitor
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Offline tests
+        run: python -X utf8 -m unittest discover -s council-monitor-v1 -p 'test_*.py' -v
+
+  collect:
+    needs: test
+    if: >-
+      ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' &&
+          (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Fetch bodies of newly observed minutes (no model call)
+        run: python -X utf8 council-monitor-v1/collect.py
+      - name: Upload the minutes bundle for the judging session (not committed)
+        uses: actions/upload-artifact@v7
+        with:
+          name: council-minutes-${{ github.run_id }}
+          path: council-monitor-v1/output/minutes_latest.jsonl.gz
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v7
+        with:
+          name: council-monitor-state-${{ github.run_id }}
+          path: |
+            council-monitor-v1/output/history.json
+            council-monitor-v1/output/collect_latest.json
+          if-no-files-found: error
+          retention-days: 7
+
+  persist-main:
+    needs: collect
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          fetch-depth: 1
+      - uses: actions/download-artifact@v8
+        with:
+          name: council-monitor-state-${{ github.run_id }}
+          path: council-monitor-v1/output
+      - name: Verify state and protected ledgers
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          summary = json.loads(Path("council-monitor-v1/output/collect_latest.json").read_text(encoding="utf-8"))
+          assert summary["schema"] == 1 and summary["model_calls"] == 0
+          assert all("body" not in d for d in summary["documents"])
+          PY
+          git diff --exit-code -- agent-system-v1/ITEM_LEDGER.csv
+          git diff --exit-code -- agent-system-v1/QUESTION_QUALITY_AUDIT.csv
+      - name: Persist keys and summary only (never minute text)
+        shell: bash
+        run: |
+          git config user.name "news-item-radar-bot"
+          git config user.email "news-item-radar-bot@users.noreply.github.com"
+          git add -f council-monitor-v1/output/history.json council-monitor-v1/output/collect_latest.json
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git commit -m "Record collected council minute keys for run $GITHUB_RUN_ID"
+          for attempt in 1 2 3 4; do
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            git pull --rebase origin main
+            sleep $((attempt * 5))
+          done
+          exit 1
