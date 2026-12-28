@@ -1,0 +1,50 @@
+{
+ "schema": 1,
+ "date": "2026-12-28",
+ "model_calls": 0,
+ "article_gate": "NOT_EVALUATED",
+ "sources": {
+  "MINUTES": {
+   "status": "OK",
+   "count": 40,
+   "chars_total": 1574580,
+   "chars_excerpted": 208735,
+   "note": "전문 1,574,580자 중 발췌 208,735자(13%)"
+  },
+  "NOTICE": {
+   "status": "OK",
+   "count": 4,
+   "note": "접속 실패: URBAN_READING"
+  },
+  "LANDUSE": {
+   "status": "OK",
+   "count": 2
+  },
+  "DATA": {
+   "status": "OK",
+   "count": 10
+  },
+  "AUDIT": {
+   "status": "OK",
+   "count": 10
+  },
+  "COMPLAINT_STAT": {
+   "status": "OK",
+   "count": 1
+  },
+  "COMPLAINT_CASE": {
+   "status": "OK",
+   "count": 10
+  },
+  "COMMUNITY": {
+   "status": "OK",
+   "count": 376
+  },
+  "YOUTUBE": {
+   "status": "OK",
+   "count": 30
+  }
+ },
+ "themes_in_two_sources": 19,
+ "name_matches": 14
+}
