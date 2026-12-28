@@ -54,7 +54,7 @@ jobs:
           fi
       - name: Read complaint statistics
         continue-on-error: true
-        run: python -X utf8 eungdapso-stats-pilot/watch.py
+        run: python -X utf8 eungdapso-stats-pilot/watch.py || (sleep 30 && python -X utf8 eungdapso-stats-pilot/watch.py)
       - name: Read audits, complaint cases, community titles and YouTube ledger (no model call)
         continue-on-error: true
         env:
