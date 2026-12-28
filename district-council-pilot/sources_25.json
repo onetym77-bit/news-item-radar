@@ -75,6 +75,7 @@
   },
   {
     "id": "yongsan",
+    "portal_only": true,
     "name": "용산구",
     "clik_assembly_id": "002022",
     "list_url": "https://www.yscl.go.kr/promote/minutes/late.do",
@@ -272,6 +273,7 @@
   },
   {
     "id": "yeongdeungpo",
+    "portal_only": true,
     "name": "영등포구",
     "clik_assembly_id": "002021",
     "list_url": "https://www.ydpc.go.kr/content/minutes/minutesLately.html",

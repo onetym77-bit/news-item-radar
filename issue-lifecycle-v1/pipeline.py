@@ -21,13 +21,12 @@ ROOT = BASE.parent
 DISTRICT = ROOT / "district-council-pilot"
 sys.path.insert(0, str(DISTRICT))
 
-from clik_api import fetch_payload, public_document_url  # noqa: E402
+from clik_api import DOCID, fetch_payload, public_document_url  # noqa: E402
 from collect_pilot import Page, transcript  # noqa: E402
 
 OPENAI = "https://api.openai.com/v1/responses"
 KST = timezone(timedelta(hours=9))
 SEOUL_CITY = {"id": "seoul-city", "name": "서울시의회", "clik_assembly_id": "002001"}
-DOCID = re.compile(r"CLIKC[0-9]+")
 DATE_TEXT = re.compile(r"20[0-9]{2}-[0-9]{2}-[0-9]{2}")
 GENERIC_TERMS = {"서울", "시민", "문제", "대책", "개선", "지적", "사업", "예산"}
 

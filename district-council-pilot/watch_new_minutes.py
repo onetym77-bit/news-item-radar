@@ -16,7 +16,6 @@ from pathlib import Path
 from clik_api import (
     ClikAPIError,
     observation as clik_observation,
-    portal_is_stale,
     record_key,
 )
 from collect_pilot import Client, discover_list, load_recent_tabs, select_rows
@@ -80,21 +79,25 @@ def observe_website(source, limit=WINDOW_LIMIT, api_fallback_reason=""):
 
 
 def observe(source, limit=WINDOW_LIMIT, api_key=""):
-    portal = None
-    api_fallback_reason = ""
+    """Council site first, portal when it fails; portal alone where robots.txt
+    restricts the site. A stable route keeps the previous window comparable."""
+    portal_only = bool(source.get("portal_only"))
+    if not portal_only:
+        official = observe_website(source, limit)
+        if official["status"] == "OBSERVED":
+            return official
+    reason = "API_KEY_MISSING"
     if api_key and source.get("clik_assembly_id"):
         try:
-            portal = clik_observation(source, api_key, limit)
+            return clik_observation(source, api_key, limit)
         except (ClikAPIError, OSError, ValueError, KeyError, TypeError) as exc:
-            api_fallback_reason = type(exc).__name__
-    official = observe_website(source, limit, api_fallback_reason)
-    if portal is None:
-        return official
-    if (official["status"] == "OBSERVED"
-            and portal_is_stale(portal["records"], official["records"])):
-        official["api_fallback_reason"] = "API_STALE"
-        return official
-    return portal
+            reason = type(exc).__name__
+    if portal_only:
+        return {"id": source["id"], "name": source["name"],
+                "status": "UNKNOWN_COLLECTION", "listed": None, "records": [],
+                "transport": "CLIK_OPEN_API", "api_fallback_reason": reason}
+    official["api_fallback_reason"] = reason
+    return official
 
 
 def safe_observe(source, api_key=""):

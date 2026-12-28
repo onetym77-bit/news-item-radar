@@ -50,6 +50,8 @@ jobs:
         with:
           python-version: "3.12"
       - name: Fetch bodies of newly observed minutes (no model call)
+        env:
+          CLIK_API_KEY: ${{ secrets.CLIK_API_KEY }}
         run: python -X utf8 council-monitor-v1/collect.py
       - name: Upload the minutes bundle for the judging session (not committed)
         uses: actions/upload-artifact@v7

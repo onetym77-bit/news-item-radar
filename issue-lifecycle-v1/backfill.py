@@ -13,7 +13,6 @@ import pipeline
 
 BASE = Path(__file__).resolve().parent
 TERMS = ("반복 지적", "미이행", "아직도", "개선되지", "수년째", "장기 지연")
-DOCID = re.compile(r"CLIKC[0-9]+")
 
 EXTRACT_SCHEMA = {
     "type": "object",
@@ -82,7 +81,7 @@ def discover(api_key, sources, start_date, end_date, per_query=5):
                 docid = pipeline.compact(row.get("DOCID"))
                 meeting_date = pipeline.parse_api_date(row.get("MTG_DE"))
                 if (
-                    not DOCID.fullmatch(docid)
+                    not pipeline.DOCID.fullmatch(docid)
                     or row.get("RASMBLY_ID") != source["clik_assembly_id"]
                     or not meeting_date
                     or not start_date <= date.fromisoformat(meeting_date) <= end_date

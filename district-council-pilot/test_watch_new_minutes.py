@@ -77,18 +77,35 @@ class ThinWatchRegression(unittest.TestCase):
         self.assertIsNone(result["new_count"])
         self.assertFalse(result["candidates"])
 
-    def test_newer_official_window_wins_over_stale_api(self):
-        portal = observed(1, transport="CLIK_OPEN_API")
-        portal["records"][0]["meeting_date"] = "2026-09-20"
-        official = observed(2)
-        official["records"][0]["meeting_date"] = "2026-09-22"
-        with patch("watch_new_minutes.clik_observation", return_value=portal), \
-                patch("watch_new_minutes.observe_website", return_value=official):
-            result = __import__("watch_new_minutes").observe(
-                {"id": "example", "name": "예시구", "clik_assembly_id": "002002"},
-                api_key="secret-value")
+    def _observe(self, source, official, portal):
+        with patch("watch_new_minutes.clik_observation", side_effect=portal) as api, \
+                patch("watch_new_minutes.observe_website", return_value=official) as site:
+            result = __import__("watch_new_minutes").observe(source, api_key="secret-value")
+        return result, api, site
+
+    def test_council_site_keeps_its_route_when_it_works(self):
+        result, api, _site = self._observe(
+            {"id": "example", "name": "예시구", "clik_assembly_id": "002002"}, observed(2), None)
         self.assertEqual(result["transport"], "COUNCIL_WEBSITE_FALLBACK")
-        self.assertEqual(result["api_fallback_reason"], "API_STALE")
+        api.assert_not_called()
+
+    def test_portal_is_used_when_council_site_fails(self):
+        portal = observed(1, transport="CLIK_OPEN_API")
+        result, _api, _site = self._observe(
+            {"id": "example", "name": "예시구", "clik_assembly_id": "002002"},
+            observed(status="UNKNOWN_COLLECTION"), [portal])
+        self.assertEqual(result["transport"], "CLIK_OPEN_API")
+
+    def test_portal_only_council_never_reads_the_site(self):
+        source = {"id": "example", "name": "예시구", "clik_assembly_id": "002002", "portal_only": True}
+        portal = observed(1, transport="CLIK_OPEN_API")
+        result, _api, site = self._observe(source, observed(2), [portal])
+        self.assertEqual(result, portal)
+        site.assert_not_called()
+        result, _api, site = self._observe(source, observed(2), ValueError("down"))
+        self.assertEqual(result["status"], "UNKNOWN_COLLECTION")
+        self.assertEqual(result["api_fallback_reason"], "ValueError")
+        site.assert_not_called()
 
 
 if __name__ == "__main__":
