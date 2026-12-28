@@ -1,0 +1,32 @@
+{
+ "schema": 1,
+ "note": "지역신문 목록. 한국지역신문협회 서울협의회 회원사와 서울 자치구를 다루는 지역 매체. feed가 있는 곳은 공개 RSS로 읽고, 나머지는 네이버 뉴스 검색에서 도메인으로 골라낸다. robots.txt로 자동 접근을 막은 동북일보는 넣지 않는다.",
+ "papers": [
+  {"name": "시정일보", "host": "sijung.co.kr", "feed": "https://www.sijung.co.kr/rss/allArticle.xml"},
+  {"name": "서울자치신문", "host": "onseoul.net", "feed": "https://www.onseoul.net/rss/allArticle.xml"},
+  {"name": "구로타임즈", "host": "kurotimes.com", "area": "구로구", "feed": "https://www.kurotimes.com/rss/allArticle.xml"},
+  {"name": "관악신문", "host": "gtimes.co.kr", "area": "관악구", "feed": "https://www.gtimes.co.kr/rss/allArticle.xml"},
+  {"name": "동작신문", "host": "thedjnews.com", "area": "동작구", "feed": "http://www.thedjnews.com/rss/allArticle.xml"},
+  {"name": "마포신문", "host": "maposhinmoon.com", "area": "마포구", "feed": "https://www.maposhinmoon.com/rss/allArticle.xml"},
+  {"name": "영등포투데이", "host": "ydptoday.com", "area": "영등포구", "feed": "http://www.ydptoday.com/rss/allArticle.xml"},
+  {"name": "중랑신문", "host": "jungnangnews.kr", "area": "중랑구", "feed": "http://www.jungnangnews.kr/rss/allArticle.xml"},
+  {"name": "은평신문", "host": "ieps.co.kr", "area": "은평구", "feed": "http://www.ieps.co.kr/rss/allArticle.xml"},
+  {"name": "은평시민신문", "host": "epnews.net", "area": "은평구", "feed": "https://www.epnews.net/rss/allArticle.xml"},
+  {"name": "송파타임즈", "host": "songpatimes.com", "area": "송파구", "feed": "http://www.songpatimes.com/rss/allArticle.xml"},
+  {"name": "서대문자치신문", "host": "newsjj.net", "area": "서대문구", "feed": "http://www.newsjj.net/rss/allArticle.xml"},
+  {"name": "강남신문", "host": "gangnamnews.net", "area": "강남구"},
+  {"name": "강동신문", "host": "gangdongnews.co.kr", "area": "강동구"},
+  {"name": "강북신문", "host": "igangbuk.com", "area": "강북구"},
+  {"name": "강서양천신문", "host": "gynews.net"},
+  {"name": "성동신문·광진투데이", "host": "sgilbo.kr"},
+  {"name": "금천뉴스", "host": "gcnews.tv", "area": "금천구"},
+  {"name": "노원신문·중구신문", "host": "newsk.kr"},
+  {"name": "동대문신문", "host": "ddmnews.com", "area": "동대문구"},
+  {"name": "서대문사람들", "host": "esdmnews.com", "area": "서대문구"},
+  {"name": "서초신문", "host": "seochonews.com", "area": "서초구"},
+  {"name": "송파신문", "host": "songpanews.com", "area": "송파구"},
+  {"name": "종로신문", "host": "jongnoshinmun.com", "area": "종로구"},
+  {"name": "새용산신문", "host": "yongsannews.kr", "area": "용산구"},
+  {"name": "서울로컬뉴스", "host": "slnews.co.kr"}
+ ]
+}

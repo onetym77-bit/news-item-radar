@@ -1,15 +1,19 @@
 import gzip
+import io
 import json
 import sys
 import tempfile
 import unittest
+import zipfile
 from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_desk as desk  # noqa: E402
 import collect_views as views  # noqa: E402
+import local_press  # noqa: E402
 import look  # noqa: E402
+import population_change  # noqa: E402
 import rank_tips as rank  # noqa: E402
 
 THEMES = [{"id": "lodging", "name": "민박", "terms": ["민박"]}, {"id": "smoking", "name": "흡연", "terms": ["흡연"]}]
@@ -156,6 +160,64 @@ class RankTests(unittest.TestCase):
 
     def test_look_finds_context(self):
         self.assertEqual(len(list(look.find([minute()], "민박"))), 1)
+
+
+class LocalPressTest(unittest.TestCase):
+    PAPERS = [{"name": "가신문", "host": "ga.kr", "area": "구로구"}]
+
+    def run_items(self, rows, seen=()):
+        found = [(self.PAPERS[0], {"title": t, "link": f"http://www.ga.kr/news/articleView.html?idxno={n}", "date": d})
+                 for n, (t, d) in enumerate(rows)]
+        return local_press.press_items(found, list(seen), date(2026, 12, 28), views.clean, views.digest)
+
+    def test_keeps_street_changes_first_and_drops_handouts(self):
+        today = date(2026, 12, 28)
+        items, keys = self.run_items([
+            ("구로구, 우수기관 표창 수상", today), ("신도림역 앞 상가 일정 안내", today),
+            ("마포구 골목 상가 공실 급증에 상인 불편", date(2026, 12, 26)), ("오래된 재개발 갈등 기사", date(2026, 12, 1))])
+        self.assertEqual([i["title"] for i in items], ["마포구 골목 상가 공실 급증에 상인 불편", "신도림역 앞 상가 일정 안내"])
+        self.assertEqual([i["text"] for i in items], ["마포구", "구로구"])
+        self.assertEqual(len(keys), 2)
+        self.assertEqual(self.run_items([("구로구, 우수기관 표창 수상", today), ("신도림역 앞 상가 일정 안내", today)], keys)[0], [])
+
+    def test_feed_and_domain(self):
+        raw = ("<rss><channel><item><title><![CDATA[제목 &amp; 부제]]></title><link>http://www.ga.kr/a</link>"
+               "<pubDate>2026-12-28 11:18:55</pubDate></item></channel></rss>").encode()
+        self.assertEqual(local_press.parse_feed(raw)[0]["date"], date(2026, 12, 28))
+        self.assertEqual(local_press.paper_for("https://m.ga.kr/x", self.PAPERS)["name"], "가신문")
+        self.assertIsNone(local_press.paper_for("https://notga.kr/x", self.PAPERS))
+
+
+class PopulationTest(unittest.TestCase):
+    def archive(self, *files):
+        box = io.BytesIO()
+        with zipfile.ZipFile(box, "w") as z:
+            for year, name, text in files:
+                z.writestr(zipfile.ZipInfo(name, (year, 1, 1, 0, 0, 0)), text.encode("cp949"))
+        return box.getvalue()
+
+    def test_reads_both_separators_and_lets_the_corrected_day_win(self):
+        raw = self.archive((2025, "a.csv", '"일자","시간","행정동코드","합계"\n"20251128","12","11110515     ","10.5","1"\n'),
+                           (2026, "b.csv", '"20251128";"12";"11110515     ";"20.5";"1"\n"20251128";"13";"11110515";"*";"1"\n'))
+        self.assertEqual(population_change.read_cells(raw), {("20251128", 12, "11110515"): 20.5})
+
+    def test_picks_moves_against_the_city_and_says_how_they_came(self):
+        months = [population_change.month_back("202611", n) for n in range(12, -1, -1)]
+        by_month = {}
+        for n, month in enumerate(months):
+            step = 9000 if n >= 5 else 0
+            by_month[month] = {"평일 낮": {"11110001": 10000 + step, "11110002": 20000 - step, "11110003": 10000,
+                                         "11680001": 10000 + 500 * n, "11680002": 9000, "11680003": 9000, "11680004": 9000}}
+        rows = {r["dong"]: r for r in population_change.pick(by_month, "202611", {"11110001": "종로구 가동", "11110002": "종로구 나동"})}
+        self.assertEqual(set(rows), {"11110001", "11110002", "11680001"})
+        self.assertEqual(rows["11110001"]["shape"], {"kind": "STEP", "month": months[5]})
+        self.assertEqual(rows["11110001"]["mirror"], ["종로구 나동"])
+        self.assertEqual(rows["11680001"]["shape"], {"kind": "GRADUAL"})
+        items = population_change.population_items({"month": "202611", "rows": list(rows.values())})
+        self.assertIn("반대로 움직임", next(i for i in items if "가동" in i["title"])["text"])
+
+    def test_names_cover_the_neighbourhoods(self):
+        self.assertEqual(len(population_change.load_names()), 427)
 
 
 if __name__ == "__main__":

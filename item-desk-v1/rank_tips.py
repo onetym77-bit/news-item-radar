@@ -5,7 +5,7 @@ Usage: python rank_tips.py <desk folder> tips.json
 
 tips.json: [{"title": str, "score": 1-5, "evidence": [
   {"source": "MINUTES", "key": ..., "quote": ..., "relation": "SAME_FACT"},
-  {"source": "DATA|NOTICE|AUDIT|...", "id": <desk item id>, "relation": ...},
+  {"source": "DATA|POPULATION|NOTICE|AUDIT|PRESS|...", "id": <desk item id>, "relation": ...},
   {"source": "OFFICIAL|NEWS", "url": "https://...", "note": what it says, "relation": ...}]}]
 
 "score" is the desk score for the story itself, before confirmation counts.
@@ -23,8 +23,8 @@ from urllib.parse import urlparse
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "council-monitor-v1"))
 from verify_quotes import quote_found  # noqa: E402
 
-HARD = {"NOTICE", "LANDUSE", "DATA", "AUDIT", "COMPLAINT_STAT", "OFFICIAL"}
-SOFT = {"MINUTES", "COMPLAINT_CASE", "NEWS"}
+HARD = {"NOTICE", "LANDUSE", "DATA", "POPULATION", "AUDIT", "COMPLAINT_STAT", "OFFICIAL"}
+SOFT = {"MINUTES", "COMPLAINT_CASE", "NEWS", "PRESS"}
 LEAD_ONLY = {"COMMUNITY", "YOUTUBE"}  # 반응은 사실 확인으로 세지 않는다
 MAX_TIPS = 10
 MAX_REMARK_ONLY = 4
@@ -71,7 +71,7 @@ def grade(tip):
     if kinds & HARD:
         return "SINGLE_DATA"
     # 같은 사실을 보도한 기사나, 주제만 겹치는 자료는 방향까지만 인정
-    if any(e["source"] in HARD for e in tip["evidence"]) or "NEWS" in kinds and len(kinds) >= 2:
+    if any(e["source"] in HARD for e in tip["evidence"]) or kinds & {"NEWS", "PRESS"} and len(kinds - {"NEWS", "PRESS"}) >= 1:
         return "THEME"
     return "REMARK"
 

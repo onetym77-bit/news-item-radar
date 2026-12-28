@@ -56,7 +56,7 @@ def digest(text):
 
 
 def empty_state():
-    return {"schema": 1, "audits": {}, "community_seen": [], "community_runs": 0}
+    return {"schema": 1, "audits": {}, "community_seen": [], "community_runs": 0, "press_seen": []}
 
 
 # --- 감사 결과 -----------------------------------------------------------
@@ -255,9 +255,21 @@ def collect_youtube(_state):  # pragma: no cover - file read
     return youtube_items(ledger, today)
 
 
-COLLECTORS = {"AUDIT": collect_audits, "LANDUSE": collect_landuse,
+def collect_local_press(state):  # pragma: no cover - network
+    from local_press import collect_press
+    return collect_press(state, clean, digest)
+
+
+def collect_population(_state):  # pragma: no cover - reads the file its own step just wrote
+    from population_change import STATE as path, population_items
+    state = json.loads(path.read_text("utf-8"))
+    note = f"{state['month'][:4]}년 {int(state['month'][4:])}월 자료, 매달 6일쯤 갱신"
+    return population_items(state), note
+
+
+COLLECTORS = {"POPULATION": collect_population, "AUDIT": collect_audits, "LANDUSE": collect_landuse,
               "COMPLAINT_STAT": collect_complaint_stats, "COMPLAINT_CASE": collect_complaint_cases,
-              "COMMUNITY": collect_community, "YOUTUBE": collect_youtube}
+              "PRESS": collect_local_press, "COMMUNITY": collect_community, "YOUTUBE": collect_youtube}
 
 
 def run(state, collectors):
@@ -265,8 +277,9 @@ def run(state, collectors):
     for name, collector in collectors.items():
         try:
             rows = collector(state)
+            rows, note = rows if isinstance(rows, tuple) else (rows, None)
             items += rows
-            report[name] = {"status": "OK", "count": len(rows)}
+            report[name] = {"status": "OK", "count": len(rows), **({"note": note} if note else {})}
         except Exception as exc:
             report[name] = {"status": "FAILED", "count": 0, "error": clean(f"{type(exc).__name__}: {exc}", 200)}
     return items, report
