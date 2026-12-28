@@ -121,13 +121,52 @@ class ViewTests(unittest.TestCase):
         self.assertEqual([i["id"] for i in views.youtube_items(ledger, date(2026, 12, 28))], ["YOUTUBE|1"])
 
 
+def tip(title, *evidence, **kw):
+    return {"title": title, "place": "현대시장", "people": "상인", "conflict": "사용금지 등급인데 영업", "ongoing": False,
+            "public": False, "covered": "NONE", "scale": "", "evidence": list(evidence), **kw}
+
+
+class StoryTests(unittest.TestCase):
+    LINE = "E등급 판정을 받은 지 1년 넘었는데 영업은 계속되고 있고 위험 표지판은 주민들 눈에 띄지 않는 시장에 있습니다."
+
+    def test_finds_a_story_without_figures_that_the_excerpt_cut(self):
+        filler = "예산 3억 원과 5억 원, 7억 원을 편성하였습니다. " * 400
+        rows = desk.story_passages([minute(body=filler + self.LINE + " " + filler)])
+        self.assertEqual(len(rows), 1)
+        self.assertIn("E등급", rows[0]["text"])
+
+    def test_needs_ruling_reality_and_people(self):
+        self.assertGreater(desk.story_score(self.LINE), 0)
+        for text in ("상인들이 계속 영업하고 있습니다.", "불법 시설은 철거했습니다.", "주민들께 사용금지를 알렸습니다."):
+            self.assertEqual(desk.story_score(text), 0)
+        self.assertLess(desk.story_score("의사일정 상정합니다. 가결되었습니다. 주민 불편이 계속되어 금지하는 조례입니다."), desk.STORY_MIN)
+
+    def test_same_meeting_twice_is_listed_once(self):
+        self.assertEqual(len(desk.story_passages([minute("a", self.LINE), minute("b", self.LINE)])), 1)
+
+    def test_desk_shows_the_passages_first(self):
+        text, coverage = desk.build([minute(body=self.LINE)], [], {}, THEMES, date(2026, 12, 28))
+        self.assertLess(text.index("계속되는 곳"), text.index("두 출처 이상"))
+        self.assertEqual(coverage["story_passages"], 1)
+
+
 class RankTests(unittest.TestCase):
-    def test_confirmed_tip_overtakes_a_stronger_remark(self):
-        remark = {"title": "발언", "score": 5, "evidence": [ev("MINUTES")]}
-        cross = {"title": "교차", "score": 3, "evidence": [ev("MINUTES"), ev("OFFICIAL")]}
-        rows = rank.rank([remark, cross])
-        self.assertEqual([(r["title"], r["final_score"], r["verdict"]) for r in rows],
-                         [("교차", 4, "취재 착수 검토"), ("발언", 3, "자료 확인 먼저")])
+    def test_story_decides_the_score_and_confirmation_only_labels_it(self):
+        remark = tip("시장", ev("MINUTES"), ongoing=True, public=True)
+        cross = tip("병원", ev("MINUTES"), ev("OFFICIAL"))
+        rows, _ = rank.rank([cross, remark])
+        self.assertEqual([(r["title"], r["final_score"], r["verdict"], r["grade"]) for r in rows],
+                         [("시장", 5, "취재 착수 검토", "발언·반응만"), ("병원", 3, "현장 확인 먼저", "교차 확인")])
+
+    def test_incomplete_stories_and_bare_counts_become_materials(self):
+        rows, materials = rank.rank([tip("장소 없음", ev("MINUTES"), place=" "), tip("숫자뿐", ev("DATA"), ev("STORE")),
+                                     tip("이야기와 숫자", ev("MINUTES"), ev("DATA"))])
+        self.assertEqual([r["title"] for r in rows], ["이야기와 숫자"])
+        self.assertEqual({m["title"]: m["missing"] for m in materials}, {"장소 없음": ["장소"], "숫자뿐": ["숫자 밖의 근거"]})
+
+    def test_same_story_already_reported_goes_below_an_equal_one(self):
+        rows, _ = rank.rank([tip("보도됨", ev("MINUTES"), ev("OFFICIAL"), covered="SAME_ANGLE"), tip("새것", ev("MINUTES"))])
+        self.assertEqual([r["title"] for r in rows], ["새것", "보도됨"])
 
     def test_grades(self):
         def level(*evidence):
@@ -139,9 +178,9 @@ class RankTests(unittest.TestCase):
         self.assertEqual(level(ev("AUDIT"), ev("COMMUNITY")), "SINGLE_DATA")
         self.assertEqual(level(ev("DATA", id="DATA|FLOOD|OA-16045")), "CROSS")
 
-    def test_remark_only_tips_are_limited(self):
-        tips = [{"title": str(i), "score": 3, "evidence": [ev("MINUTES")]} for i in range(9)]
-        self.assertEqual(len(rank.rank(tips)), rank.MAX_REMARK_ONLY)
+    def test_list_is_short(self):
+        rows, _ = rank.rank([tip(str(i), ev("MINUTES")) for i in range(9)])
+        self.assertEqual(len(rows), rank.MAX_TIPS)
 
     def test_command_rejects_wrong_quote_and_unknown_id(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -149,14 +188,14 @@ class RankTests(unittest.TestCase):
             for name, row in (("minutes", minute()), ("items", {"id": "DATA|1", "source": "DATA"})):
                 with gzip.open(folder / f"{name}.jsonl.gz", "wt", encoding="utf-8") as handle:
                     handle.write(json.dumps(row) + "\n")
-            good = {"title": "a", "score": 3, "evidence": [
-                ev("MINUTES", key="m1", quote="작년 86건에서 올해 278건으로"), ev("DATA", id="DATA|1")]}
-            bad = {"title": "b", "score": 3, "evidence": [ev("MINUTES", key="m1", quote="회의에 없는 문장입니다 정말로"),
-                                                          ev("AUDIT", id="AUDIT|9")]}
+            good = tip("a", ev("MINUTES", key="m1", quote="작년 86건에서 올해 278건으로"), ev("DATA", id="DATA|1"))
+            bad = tip("b", ev("MINUTES", key="m1", quote="회의에 없는 문장입니다 정말로"), ev("AUDIT", id="AUDIT|9"))
             path = folder / "tips.json"
             path.write_text(json.dumps([good]), encoding="utf-8")
             self.assertEqual(rank.main(["", tmp, str(path)]), 0)
             path.write_text(json.dumps([good, bad]), encoding="utf-8")
+            self.assertEqual(rank.main(["", tmp, str(path)]), 1)
+            path.write_text(json.dumps([{**good, "ongoing": "yes"}]), encoding="utf-8")
             self.assertEqual(rank.main(["", tmp, str(path)]), 1)
 
     def test_look_finds_context(self):
@@ -251,10 +290,10 @@ class StoreTest(unittest.TestCase):
             store_change.choose(date(2026, 9, 30), past[:1])
 
     def test_store_and_licence_counts_do_not_confirm_each_other(self):
-        tip = {"title": "t", "score": 4, "evidence": [ev("STORE", id="STORE|1"), ev("DATA", id="DATA|LICENSE|1")]}
-        self.assertEqual(rank.grade(tip), "SINGLE_DATA")
-        tip["evidence"].append(ev("POPULATION", id="POPULATION|1"))
-        self.assertEqual(rank.grade(tip), "CROSS")
+        pair = {"title": "t", "evidence": [ev("STORE", id="STORE|1"), ev("DATA", id="DATA|LICENSE|1")]}
+        self.assertEqual(rank.grade(pair), "SINGLE_DATA")
+        pair["evidence"].append(ev("POPULATION", id="POPULATION|1"))
+        self.assertEqual(rank.grade(pair), "CROSS")
 
 
 if __name__ == "__main__":
