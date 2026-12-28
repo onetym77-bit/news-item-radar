@@ -226,9 +226,10 @@ class StoreTest(unittest.TestCase):
             path = Path(folder) / "a.zip"
             with zipfile.ZipFile(path, "w") as z:
                 z.writestr("정보_부산_202609.csv", head + "B1,가,카페,중구,가동,부산 중구 길,주소\n")
-                z.writestr("정보_서울_202609.csv", head + "".join(f"S{n},가{n},카페,중구,명동,서울특별시 중구 명동길,주소{n}\n" for n in range(1000)))
+                z.writestr("정보_서울_202609.csv", head + "".join(f"S{n},가{n},카페,중구,명동,서울특별시 중구 명동길,주소{n}\n" for n in range(1000))
+                           + "C1,GS25명동점,편의점,중구,명동,서울특별시 중구 명동길,주소1\nC2,지에스25 명동,편의점,중구,명동,서울특별시 중구 명동길,주소1\n")
             shops = store_change.read_shops(path)
-        self.assertEqual((len(shops), shops["S1"]), (1000, ("중구 명동", "카페", "가1", "주소1", "명동길")))
+        self.assertEqual((len(shops), shops["S1"]), (1001, ("중구 명동", "카페", "가1", "주소1", "명동길")))
 
     def test_new_shops_are_told_from_relabelled_ones(self):
         def shops(dong, trade, ids, tag=""):

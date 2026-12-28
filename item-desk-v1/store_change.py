@@ -105,11 +105,27 @@ def seoul_member(archive):
     raise RuntimeError("no Seoul file in the archive")
 
 
+def brand(name):
+    name = re.sub(r"[\s()㈜]", "", name).upper()
+    for korean, latin in (("지에스25", "GS25"), ("씨유", "CU")):
+        name = name.replace(korean, latin)
+    return name[:4]
+
+
 def read_shops(path):
-    """{shop id: (dong, trade, name, address, road)}"""
-    shops = {}
+    """{shop id: (dong, trade, name, address, road)}
+
+    The list repeats some shops at one address under slightly different names
+    ("GS25…점" and "지에스25…점"). They count once, or a clean-up of the list
+    would look like closures.
+    """
+    shops, seen = {}, set()
     with zipfile.ZipFile(path) as archive, archive.open(seoul_member(archive)) as raw:
         for row in csv.DictReader(io.TextIOWrapper(raw, encoding="utf-8-sig", errors="replace")):
+            same = (row["상권업종소분류명"], row["도로명주소"], brand(row["상호명"]))
+            if row["도로명주소"] and same in seen:
+                continue
+            seen.add(same)
             shops[row["상가업소번호"]] = (f"{row['시군구명']} {row['행정동명']}", row["상권업종소분류명"], row["상호명"],
                                      row["도로명주소"], row["도로명"].split(" ")[-1])
     if len(shops) < 1000:
