@@ -12,15 +12,33 @@ concurrency:
   group: council-history
   cancel-in-progress: false
 
+env:
+  PYTHONUTF8: "1"
+
 jobs:
-  probe:
+  plan:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    outputs:
+      sites: ${{ steps.read.outputs.sites }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - id: read
+        run: echo "sites=$(jq -c .sites council-history-v1/request.json)" >> "$GITHUB_OUTPUT"
+
+  site:
+    needs: plan
+    if: ${{ needs.plan.outputs.sites != '[]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
     permissions:
-      contents: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-      PYTHONUTF8: "1"
+      contents: read
+    strategy:
+      fail-fast: false
+      max-parallel: 18
+      matrix:
+        site: ${{ fromJSON(needs.plan.outputs.sites) }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -28,11 +46,53 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - name: Probe portal index and official sites
-        env:
+      - run: python -X utf8 council-history-v1/history.py "${{ matrix.site }}" "$RUNNER_TEMP/out"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: history-${{ matrix.site }}
+          path: ${{ runner.temp }}/out
+          retention-days: 7
+
+  portal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - env:
           CLIK_API_KEY: ${{ secrets.CLIK_API_KEY }}
-        run: python -X utf8 council-history-v1/probe.py "$RUNNER_TEMP/probe"
-      - name: Deliver as a draft-release asset
+        run: python -X utf8 council-history-v1/portal.py "$RUNNER_TEMP/out"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: history-portal
+          path: ${{ runner.temp }}/out
+          retention-days: 7
+
+  deliver:
+    needs: [site, portal]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: history-*
+          merge-multiple: true
+          path: got
+      - name: Deliver as draft-release assets (never committed)
         run: |
-          (cd "$RUNNER_TEMP/probe" && zip -qr "$RUNNER_TEMP/probe-$GITHUB_RUN_ID.zip" .)
-          bash council-history-v1/deliver.sh "$RUNNER_TEMP/probe-$GITHUB_RUN_ID.zip"
+          (cd got && zip -q -0 -r "$RUNNER_TEMP/history-$GITHUB_RUN_ID.zip" .)
+          bash council-history-v1/deliver.sh "$RUNNER_TEMP/history-$GITHUB_RUN_ID.zip"
