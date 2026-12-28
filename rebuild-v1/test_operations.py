@@ -43,6 +43,13 @@ class OperationsTests(unittest.TestCase):
         persist = text.split('persist-main:', 1)[1]
         self.assertNotIn('minutes_latest.jsonl.gz', persist)
 
+    def test_item_desk_never_commits_minutes_or_community_titles(self):
+        text = (WORKFLOWS / 'item-desk.yml').read_text(encoding='utf-8')
+        self.assertNotIn('schedule', events(workflow('item-desk.yml')))
+        persist = text.split('persist-main:', 1)[1]
+        for name in ('minutes.jsonl.gz', 'views_latest.json', 'desk.md', 'items.jsonl.gz'):
+            self.assertNotIn(name, persist)
+
     def test_paid_jobs_cannot_run_from_dispatch_or_schedule(self):
         checks = {
             'editorial-v4.yml': 'review',

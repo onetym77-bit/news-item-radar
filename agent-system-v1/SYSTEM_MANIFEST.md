@@ -120,6 +120,7 @@
 | 고시·공고 변경 감시 매일 07:10 예약·파생 상태와 요약 저장 | .github/workflows/notice-watch-pilot.yml |
 | 구의회 신규 회의록 본문 수집(모델 없음, 원문 비커밋)과 예약 세션 판정 지침·인용 검증 | council-monitor-v1/collect.py, council-monitor-v1/verify_quotes.py, council-monitor-v1/JUDGE.md, council-monitor-v1/test_collect.py, .github/workflows/council-monitor.yml |
 | 서울 원자료 주간 교차 대조(인허가 × 침수흔적도, 신규 인허가 기록, 모델 없음) | cross-check-v1/crosscheck.py, cross-check-v1/test_crosscheck.py, .github/workflows/cross-check.yml |
+| 통합 아이템 데스크(출처 통합·감사·민원·커뮤니티 수집, 교차 확인 순위, 모델 없음)와 예약 세션 판정 지침 | item-desk-v1/build_desk.py, item-desk-v1/collect_views.py, item-desk-v1/rank_tips.py, item-desk-v1/look.py, item-desk-v1/deliver.sh, item-desk-v1/DESK.md, item-desk-v1/themes.json, item-desk-v1/community_queries.json, item-desk-v1/test_desk.py, .github/workflows/item-desk.yml |
 | 시민제안 문장 형식 분류 시험(일일 브리핑 미편입) | citizen-proposal-pilot/watch.py |
 | 응답소 공개 민원사례 L2 본문 표본(질문·자동 승격 금지) | community-signal-pilot/collect_public_complaints.py |
 | 시민제안 시험 수동·PR 읽기 전용 실행 | .github/workflows/citizen-proposal-pilot.yml |
