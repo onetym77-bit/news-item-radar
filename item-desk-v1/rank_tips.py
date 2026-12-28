@@ -5,7 +5,7 @@ Usage: python rank_tips.py <desk folder> tips.json
 
 tips.json: [{"title": str, "score": 1-5, "evidence": [
   {"source": "MINUTES", "key": ..., "quote": ..., "relation": "SAME_FACT"},
-  {"source": "DATA|POPULATION|NOTICE|AUDIT|PRESS|...", "id": <desk item id>, "relation": ...},
+  {"source": "DATA|POPULATION|STORE|NOTICE|AUDIT|PRESS|...", "id": <desk item id>, "relation": ...},
   {"source": "OFFICIAL|NEWS", "url": "https://...", "note": what it says, "relation": ...}]}]
 
 "score" is the desk score for the story itself, before confirmation counts.
@@ -23,7 +23,7 @@ from urllib.parse import urlparse
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "council-monitor-v1"))
 from verify_quotes import quote_found  # noqa: E402
 
-HARD = {"NOTICE", "LANDUSE", "DATA", "POPULATION", "AUDIT", "COMPLAINT_STAT", "OFFICIAL"}
+HARD = {"NOTICE", "LANDUSE", "DATA", "POPULATION", "STORE", "AUDIT", "COMPLAINT_STAT", "OFFICIAL"}
 SOFT = {"MINUTES", "COMPLAINT_CASE", "NEWS", "PRESS"}
 LEAD_ONLY = {"COMMUNITY", "YOUTUBE"}  # 반응은 사실 확인으로 세지 않는다
 MAX_TIPS = 10
@@ -64,7 +64,8 @@ def problems(tip, bodies, ids):
 
 def grade(tip):
     same = [e for e in tip["evidence"] if e["relation"] == "SAME_FACT" and e["source"] not in LEAD_ONLY]
-    kinds = {e["source"] for e in same}
+    # 상가정보는 인허가 자료를 바탕으로도 만들어져 인허가 집계와 서로를 확인해 주지 못한다
+    kinds = {"DATA" if e["source"] == "STORE" else e["source"] for e in same}
     two_datasets = any(str(e.get("id", "")).startswith("DATA|FLOOD|") for e in same)
     if (len(kinds) >= 2 and kinds & HARD) or two_datasets:
         return "CROSS"

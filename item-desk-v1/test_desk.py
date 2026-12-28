@@ -15,6 +15,7 @@ import local_press  # noqa: E402
 import look  # noqa: E402
 import population_change  # noqa: E402
 import rank_tips as rank  # noqa: E402
+import store_change  # noqa: E402
 
 THEMES = [{"id": "lodging", "name": "민박", "terms": ["민박"]}, {"id": "smoking", "name": "흡연", "terms": ["흡연"]}]
 
@@ -180,12 +181,10 @@ class LocalPressTest(unittest.TestCase):
         self.assertEqual(len(keys), 2)
         self.assertEqual(self.run_items([("구로구, 우수기관 표창 수상", today), ("신도림역 앞 상가 일정 안내", today)], keys)[0], [])
 
-    def test_feed_and_domain(self):
+    def test_feed(self):
         raw = ("<rss><channel><item><title><![CDATA[제목 &amp; 부제]]></title><link>http://www.ga.kr/a</link>"
                "<pubDate>2026-12-28 11:18:55</pubDate></item></channel></rss>").encode()
         self.assertEqual(local_press.parse_feed(raw)[0]["date"], date(2026, 12, 28))
-        self.assertEqual(local_press.paper_for("https://m.ga.kr/x", self.PAPERS)["name"], "가신문")
-        self.assertIsNone(local_press.paper_for("https://notga.kr/x", self.PAPERS))
 
 
 class PopulationTest(unittest.TestCase):
@@ -218,6 +217,43 @@ class PopulationTest(unittest.TestCase):
 
     def test_names_cover_the_neighbourhoods(self):
         self.assertEqual(len(population_change.load_names()), 427)
+
+
+class StoreTest(unittest.TestCase):
+    def test_reads_only_the_seoul_file(self):
+        head = "상가업소번호,상호명,상권업종소분류명,시군구명,행정동명,도로명,도로명주소\n"
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "a.zip"
+            with zipfile.ZipFile(path, "w") as z:
+                z.writestr("정보_부산_202609.csv", head + "B1,가,카페,중구,가동,부산 중구 길,주소\n")
+                z.writestr("정보_서울_202609.csv", head + "".join(f"S{n},가{n},카페,중구,명동,서울특별시 중구 명동길,주소{n}\n" for n in range(1000)))
+            shops = store_change.read_shops(path)
+        self.assertEqual((len(shops), shops["S1"]), (1000, ("중구 명동", "카페", "가1", "주소1", "명동길")))
+
+    def test_new_shops_are_told_from_relabelled_ones(self):
+        def shops(dong, trade, ids, tag=""):
+            return {f"{tag}{i}": (dong, trade, f"{tag}가게{i}", f"{tag}주소{i}", "명동길") for i in ids}
+        rest = shops("중구 신당동", "약국", range(400), "r")
+        then = {**rest, **shops("중구 명동", "약국", range(20)), **shops("중구 명동", "카페", range(5), "c"),
+                **shops("중구 명동", "경영 컨설팅업", range(20), "o")}
+        now = {**rest, **shops("중구 명동", "약국", range(50)), **{f"c{i}": ("중구 명동", "약국", f"c가게{i}", f"c주소{i}", "명동길") for i in range(5)},
+               **shops("중구 명동", "경영 컨설팅업", range(90), "o")}
+        _, places = store_change.compare(then, then, now)
+        self.assertEqual([(p["dong"], p["trade"], p["then"], p["now"], p["new"], p["relabelled"]) for p in places],
+                         [("중구 명동", "약국", 20, 55, 30, 5)])
+
+    def test_quarters_and_history(self):
+        page = '<a data-public-pk="uddi:a" data-public-detail-sn="2"> 정보_20260630 </a><a data-public-pk="uddi:b"\n x="3">정보_20251030</a>'
+        past = store_change.parse_history(page)
+        self.assertEqual([uddi for _, uddi in store_change.choose(date(2026, 9, 30), past)], ["uddi:a", "uddi:b"])
+        with self.assertRaises(RuntimeError):
+            store_change.choose(date(2026, 9, 30), past[:1])
+
+    def test_store_and_licence_counts_do_not_confirm_each_other(self):
+        tip = {"title": "t", "score": 4, "evidence": [ev("STORE", id="STORE|1"), ev("DATA", id="DATA|LICENSE|1")]}
+        self.assertEqual(rank.grade(tip), "SINGLE_DATA")
+        tip["evidence"].append(ev("POPULATION", id="POPULATION|1"))
+        self.assertEqual(rank.grade(tip), "CROSS")
 
 
 if __name__ == "__main__":

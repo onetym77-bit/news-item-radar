@@ -267,7 +267,13 @@ def collect_population(_state):  # pragma: no cover - reads the file its own ste
     return population_items(state), note
 
 
-COLLECTORS = {"POPULATION": collect_population, "AUDIT": collect_audits, "LANDUSE": collect_landuse,
+def collect_stores(_state):  # pragma: no cover - reads the file its own step just wrote
+    from store_change import STATE as path, store_items
+    state = json.loads(path.read_text("utf-8"))
+    return store_items(state), f"{state['quarter'][:4]}년 {int(state['quarter'][5:7])}월 기준, 분기마다 갱신"
+
+
+COLLECTORS = {"POPULATION": collect_population, "STORE": collect_stores, "AUDIT": collect_audits, "LANDUSE": collect_landuse,
               "COMPLAINT_STAT": collect_complaint_stats, "COMPLAINT_CASE": collect_complaint_cases,
               "PRESS": collect_local_press, "COMMUNITY": collect_community, "YOUTUBE": collect_youtube}
 

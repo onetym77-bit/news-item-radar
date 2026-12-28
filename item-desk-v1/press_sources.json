@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "note": "지역신문 목록. 한국지역신문협회 서울협의회 회원사와 서울 자치구를 다루는 지역 매체. feed가 있는 곳은 공개 RSS로 읽고, 나머지는 네이버 뉴스 검색에서 도메인으로 골라낸다. robots.txt로 자동 접근을 막은 동북일보는 넣지 않는다.",
+ "note": "지역신문 목록. 한국지역신문협회 서울협의회 회원사와 서울 자치구를 다루는 지역 매체. feed가 있는 곳만 공개 RSS로 읽는다. 나머지는 네이버 뉴스 검색에서도 잡히지 않아(2026-12-28 시험) 자동으로 읽지 못하며, 판정할 때 기보도 검색 대상으로만 쓴다. robots.txt로 자동 접근을 막은 동북일보는 넣지 않는다.",
  "papers": [
   {"name": "시정일보", "host": "sijung.co.kr", "feed": "https://www.sijung.co.kr/rss/allArticle.xml"},
   {"name": "서울자치신문", "host": "onseoul.net", "feed": "https://www.onseoul.net/rss/allArticle.xml"},
