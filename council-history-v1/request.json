@@ -1,4 +1,1 @@
-{"mode": "full", "since": "2022-01-01", "bodies": 5000,
- "sites": ["seocho","seodaemun","dobong","dongdaemun","junggu","gangdong"],
- "portal": ["seoul_city", "yongsan", "yeongdeungpo"],
- "portal_bodies": {"seoul_city": 400, "yongsan": 230, "yeongdeungpo": 230}}
+{"mode": "relay", "since": "2022-01-01", "sites": [], "relay_runs": [52261212727, 52264390760]}

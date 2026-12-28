@@ -17,6 +17,7 @@ jobs:
     outputs:
       sites: ${{ steps.read.outputs.sites }}
       portal: ${{ steps.read.outputs.portal }}
+      relay: ${{ steps.read.outputs.relay }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -24,6 +25,7 @@ jobs:
       - id: read
         run: |
           echo "sites=$(jq -c .sites council-history-v1/request.json)" >> "$GITHUB_OUTPUT"
+          echo "relay=$(jq -r '.relay_runs // [] | join(" ")' council-history-v1/request.json)" >> "$GITHUB_OUTPUT"
           echo "portal=$(jq -c '.portal_bodies != null' council-history-v1/request.json)" >> "$GITHUB_OUTPUT"
 
   site:
@@ -75,9 +77,31 @@ jobs:
           path: ${{ runner.temp }}/out
           retention-days: 7
 
+  relay:
+    # Hand over councils that finished in earlier runs without waiting for the slowest one.
+    needs: plan
+    if: ${{ needs.plan.outputs.relay != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: |
+          mkdir -p got
+          for run in ${{ needs.plan.outputs.relay }}; do gh run download "$run" --pattern 'history-*' --dir "got/$run"; done
+          ls -R got | head -100
+          (cd got && zip -q -0 -r "$RUNNER_TEMP/relay-$GITHUB_RUN_ID.zip" .)
+          bash council-history-v1/deliver.sh "$RUNNER_TEMP/relay-$GITHUB_RUN_ID.zip"
+
   deliver:
     needs: [site, portal]
-    if: always()
+    if: ${{ always() && (needs.site.result != 'skipped' || needs.portal.result != 'skipped') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
