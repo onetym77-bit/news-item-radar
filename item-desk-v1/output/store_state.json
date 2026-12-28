@@ -1,0 +1,235 @@
+{
+ "schema": 1,
+ "quarter": "2026-09-30",
+ "before": "2026-06-30",
+ "then": "2025-10-30",
+ "observed_at": "2026-12-28",
+ "shops": [
+  526192,
+  544388,
+  541227
+ ],
+ "trades": [
+  {
+   "trade": "펜션",
+   "then": 3584,
+   "before": 6477,
+   "now": 7834
+  },
+  {
+   "trade": "체형/비만 관리",
+   "then": 727,
+   "before": 888,
+   "now": 927
+  },
+  {
+   "trade": "가전제품 수리업",
+   "then": 1922,
+   "before": 2157,
+   "now": 2226
+  },
+  {
+   "trade": "장난감 소매업",
+   "then": 597,
+   "before": 715,
+   "now": 764
+  },
+  {
+   "trade": "경양식",
+   "then": 5471,
+   "before": 5893,
+   "now": 5940
+  },
+  {
+   "trade": "호텔/리조트",
+   "then": 350,
+   "before": 411,
+   "now": 453
+  },
+  {
+   "trade": "마사지/안마",
+   "then": 1044,
+   "before": 998,
+   "now": 898
+  },
+  {
+   "trade": "기숙사/고시원",
+   "then": 2664,
+   "before": 2962,
+   "now": 2897
+  }
+ ],
+ "places": [
+  {
+   "dong": "성동구 성수2가1동",
+   "trade": "펜션",
+   "then": 11,
+   "before": 50,
+   "now": 68,
+   "score": 9.0,
+   "new": 61,
+   "relabelled": 0,
+   "gone": 4,
+   "roads": [
+    [
+     "둘레11길",
+     6
+    ],
+    [
+     "동일로",
+     6
+    ]
+   ]
+  },
+  {
+   "dong": "광진구 자양4동",
+   "trade": "펜션",
+   "then": 20,
+   "before": 73,
+   "now": 98,
+   "score": 8.2,
+   "new": 81,
+   "relabelled": 0,
+   "gone": 3,
+   "roads": [
+    [
+     "아차산로22길",
+     11
+    ],
+    [
+     "동일로10나길",
+     9
+    ]
+   ]
+  },
+  {
+   "dong": "중구 신당동",
+   "trade": "펜션",
+   "then": 7,
+   "before": 37,
+   "now": 42,
+   "score": 6.8,
+   "new": 36,
+   "relabelled": 0,
+   "gone": 1,
+   "roads": [
+    [
+     "다산로29길",
+     5
+    ]
+   ]
+  },
+  {
+   "dong": "강남구 역삼1동",
+   "trade": "펜션",
+   "then": 34,
+   "before": 97,
+   "now": 132,
+   "score": 6.7,
+   "new": 103,
+   "relabelled": 1,
+   "gone": 6,
+   "roads": [
+    [
+     "언주로104길",
+     8
+    ],
+    [
+     "선릉로103길",
+     7
+    ]
+   ]
+  },
+  {
+   "dong": "송파구 잠실4동",
+   "trade": "약국",
+   "then": 8,
+   "before": 20,
+   "now": 20,
+   "score": 4.0,
+   "new": 13,
+   "relabelled": 0,
+   "gone": 1,
+   "roads": [
+    [
+     "올림픽로",
+     7
+    ],
+    [
+     "올림픽로35길",
+     6
+    ]
+   ]
+  },
+  {
+   "dong": "중구 명동",
+   "trade": "약국",
+   "then": 31,
+   "before": 48,
+   "now": 53,
+   "score": 3.6,
+   "new": 23,
+   "relabelled": 0,
+   "gone": 1,
+   "roads": []
+  },
+  {
+   "dong": "동대문구 이문1동",
+   "trade": "일식 회/초밥",
+   "then": 7,
+   "before": 15,
+   "now": 16,
+   "score": 3.2,
+   "new": 9,
+   "relabelled": 0,
+   "gone": 0,
+   "roads": []
+  },
+  {
+   "dong": "강동구 둔촌1동",
+   "trade": "카페",
+   "then": 9,
+   "before": 16,
+   "now": 18,
+   "score": 3.0,
+   "new": 10,
+   "relabelled": 1,
+   "gone": 2,
+   "roads": [
+    [
+     "양재대로",
+     8
+    ]
+   ]
+  },
+  {
+   "dong": "구로구 구로5동",
+   "trade": "장난감 소매업",
+   "then": 9,
+   "before": 15,
+   "now": 21,
+   "score": 2.8,
+   "new": 12,
+   "relabelled": 0,
+   "gone": 0,
+   "roads": [
+    [
+     "새말로",
+     11
+    ]
+   ]
+  },
+  {
+   "dong": "종로구 종로1.2.3.4가동",
+   "trade": "가발 소매업",
+   "then": 22,
+   "before": 8,
+   "now": 7,
+   "score": -3.0,
+   "new": 0,
+   "relabelled": 0,
+   "gone": 15,
+   "roads": []
+  }
+ ]
+}

@@ -33,12 +33,12 @@
    "status": "READ"
   },
   "581579": {
-   "attempts": 2,
+   "attempts": 3,
    "findings": [],
    "status": "NO_FINDING_TABLE"
   },
   "581583": {
-   "attempts": 2,
+   "attempts": 3,
    "findings": [],
    "status": "NO_FINDING_TABLE"
   },
@@ -114,7 +114,7 @@
    "status": "NO_FINDING_TABLE"
   }
  },
- "community_runs": 3,
+ "community_runs": 4,
  "community_seen": [
   "67d6677e82ae9081",
   "16d5c208d17284e7",
@@ -564,7 +564,8 @@
   "47be29e3716cfd71",
   "4ce1727b465d6a76",
   "d25ae360e5b2da15",
-  "e5862833374e259f"
+  "e5862833374e259f",
+  "b430f557e6b8f41a"
  ],
  "press_seen": [
   "98e9fb76fc258685",
@@ -817,7 +818,14 @@
   "15cfa9999794ce15",
   "682aa0d96e7bf2c7",
   "ca8bbf1562a42ec8",
-  "6d91706b921b1356"
+  "6d91706b921b1356",
+  "6bf9cfd11625a20e",
+  "f0a38d37f0879739",
+  "c0ce56098034e69a",
+  "2e41fbece33e4ea9",
+  "12bc8395b621f2bc",
+  "a1fb3e7a0f733c3c",
+  "d3766c1bbeef1a26"
  ],
  "schema": 1
 }

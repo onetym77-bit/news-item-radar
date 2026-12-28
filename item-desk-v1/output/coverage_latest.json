@@ -17,10 +17,8 @@
    "note": "접속 실패: URBAN_READING"
   },
   "LANDUSE": {
-   "status": "FAILED",
-   "count": 0,
-   "error": "URLError:",
-   "note": "URLError:"
+   "status": "OK",
+   "count": 2
   },
   "DATA": {
    "status": "OK",
@@ -32,14 +30,13 @@
    "note": "2026년 11월 자료, 매달 6일쯤 갱신"
   },
   "STORE": {
-   "status": "FAILED",
-   "count": 0,
-   "error": "FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/news-item-radar/news-item-radar/item-desk-v1/output/store_state.json'",
-   "note": "FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/news-item-radar/news-item-radar/item-desk-v1/output/store_state.json'"
+   "status": "OK",
+   "count": 18,
+   "note": "2026년 9월 기준, 분기마다 갱신"
   },
   "PRESS": {
    "status": "OK",
-   "count": 60,
+   "count": 7,
    "note": "RSS 12개 신문, RSS가 없어 못 읽는 신문 14개"
   },
   "AUDIT": {
@@ -56,13 +53,13 @@
   },
   "COMMUNITY": {
    "status": "OK",
-   "count": 11
+   "count": 1
   },
   "YOUTUBE": {
    "status": "OK",
    "count": 30
   }
  },
- "themes_in_two_sources": 12,
+ "themes_in_two_sources": 11,
  "name_matches": 12
 }
