@@ -1,16 +1,26 @@
 #!/usr/bin/env python3
-"""Check evidence and rank tips: a tip confirmed by a second source goes up.
+"""Check evidence and rank tips by the story, not by how easy they are to confirm.
 
 Usage: python rank_tips.py <desk folder> tips.json
 
-tips.json: [{"title": str, "score": 1-5, "evidence": [
+tips.json: [{"title": str,
+  "place": a named place a camera can go to, or "",
+  "people": who gains or loses there, or "",
+  "conflict": what was ruled, promised or expected, and what goes on instead, or "",
+  "ongoing": true if that conflict is still there today,
+  "public": true if ordinary citizens use or meet it without knowing,
+  "covered": "NONE" | "OTHER_ANGLE" | "SAME_ANGLE",
+  "scale": how many more such places Seoul has, or what would tell,
+  "evidence": [
   {"source": "MINUTES", "key": ..., "quote": ..., "relation": "SAME_FACT"},
   {"source": "DATA|POPULATION|STORE|NOTICE|AUDIT|PRESS|...", "id": <desk item id>, "relation": ...},
   {"source": "OFFICIAL|NEWS", "url": "https://...", "note": what it says, "relation": ...}]}]
 
-"score" is the desk score for the story itself, before confirmation counts.
+Score: place, people and conflict together give 3; ongoing and public add 1 each.
+A tip that lacks one of the three, or rests on counts alone, is material, not a tip.
+How far it is confirmed is shown next to the score and never changes it.
 relation: SAME_FACT (same place, project or figure) or SAME_THEME.
-Prints the ranked list as JSON. Exits 1 if any evidence fails its check.
+Prints {"tips": [...], "materials": [...]}. Exits 1 if any evidence fails its check.
 """
 from __future__ import annotations
 
@@ -26,8 +36,11 @@ from verify_quotes import quote_found  # noqa: E402
 HARD = {"NOTICE", "LANDUSE", "DATA", "POPULATION", "STORE", "AUDIT", "COMPLAINT_STAT", "OFFICIAL"}
 SOFT = {"MINUTES", "COMPLAINT_CASE", "NEWS", "PRESS"}
 LEAD_ONLY = {"COMMUNITY", "YOUTUBE"}  # 반응은 사실 확인으로 세지 않는다
-MAX_TIPS = 10
-MAX_REMARK_ONLY = 4
+COUNTS = {"DATA", "POPULATION", "STORE", "COMPLAINT_STAT"}  # 숫자에는 사람도 갈등도 들어 있지 않다
+STORY = {"place": "장소", "people": "사람", "conflict": "모순"}
+COVERED = {"NONE": "못 찾음", "OTHER_ANGLE": "다른 각도로 있음", "SAME_ANGLE": "같은 각도로 있음"}
+MAX_TIPS = 6
+MAX_MATERIALS = 8
 GRADES = {"CROSS": "교차 확인", "THEME": "방향만 일치", "SINGLE_DATA": "데이터·공고 단독", "REMARK": "발언·반응만"}
 
 
@@ -38,8 +51,10 @@ def load_jsonl(path):
 
 def problems(tip, bodies, ids):
     found = []
-    if tip.get("score") not in (1, 2, 3, 4, 5):
-        found.append("score는 1~5 정수")
+    found += [f"{name} 값 없음(비면 빈 문자열)" for name in STORY if not isinstance(tip.get(name), str)]
+    found += [f"{name}는 true/false" for name in ("ongoing", "public") if not isinstance(tip.get(name), bool)]
+    if tip.get("covered") not in COVERED:
+        found.append("covered 값 오류")
     if not tip.get("evidence"):
         found.append("근거 없음")
     for ev in tip.get("evidence", []):
@@ -77,25 +92,28 @@ def grade(tip):
     return "REMARK"
 
 
+def missing(tip):
+    lacks = [label for name, label in STORY.items() if not tip[name].strip()]
+    if all(e["source"] in COUNTS for e in tip["evidence"]):
+        lacks.append("숫자 밖의 근거")
+    return lacks
+
+
 def rank(tips):
-    rows = []
+    """(tips, materials). Materials say what they lack, so they can come back once it is found."""
+    rows, materials = [], []
     for tip in tips:
-        level = grade(tip)
-        final = {"CROSS": min(5, tip["score"] + 1), "THEME": min(4, tip["score"]),
-                 "SINGLE_DATA": min(4, tip["score"]), "REMARK": min(3, tip["score"])}[level]
-        ready = level == "CROSS" and final >= 4
-        rows.append({**tip, "grade": GRADES[level], "level": level, "final_score": final,
-                     "verdict": "취재 착수 검토" if ready else "자료 확인 먼저"})
+        level, lacks = grade(tip), missing(tip)
+        row = {**tip, "level": level, "grade": GRADES[level], "covered_label": COVERED[tip["covered"]]}
+        if lacks:
+            materials.append({**row, "missing": lacks})
+            continue
+        score = 3 + tip["ongoing"] + tip["public"]
+        rows.append({**row, "final_score": score, "verdict": "취재 착수 검토" if score == 5 else "현장 확인 먼저"})
     order = {"CROSS": 0, "SINGLE_DATA": 1, "THEME": 2, "REMARK": 3}
-    rows.sort(key=lambda r: (-r["final_score"], order[r["level"]], -r["score"]))
-    kept, remarks = [], 0
-    for row in rows:
-        if row["level"] == "REMARK":
-            remarks += 1
-            if remarks > MAX_REMARK_ONLY:
-                continue
-        kept.append(row)
-    return kept[:MAX_TIPS]
+    rows.sort(key=lambda r: (-r["final_score"], list(COVERED).index(r["covered"]), order[r["level"]]))
+    materials.sort(key=lambda r: len(r["missing"]))
+    return rows[:MAX_TIPS], materials[:MAX_MATERIALS]
 
 
 def main(argv):
@@ -114,7 +132,8 @@ def main(argv):
             print(f"MISS {tip.get('title')}: " + "; ".join(found), file=sys.stderr)
         else:
             good.append(tip)
-    print(json.dumps(rank(good), ensure_ascii=False, indent=1))
+    chosen, materials = rank(good)
+    print(json.dumps({"tips": chosen, "materials": materials}, ensure_ascii=False, indent=1))
     return 1 if bad else 0
 
 
