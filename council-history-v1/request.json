@@ -1,3 +1,2 @@
-{"mode": "trial", "since": "2022-01-01", "bodies": 6,
- "sites": ["gangnam","gwanak","nowon","mapo","seongdong","jongno","junggu","seongbuk","gangbuk","dobong","eunpyeong","seodaemun","yangcheon","gangseo","gwangjin","dongdaemun","jungnang","guro","geumcheon","dongjak","seocho","songpa","gangdong"],
- "portal_bodies": {"seoul_city": 3, "yongsan": 3, "yeongdeungpo": 3}}
+{"mode": "full", "since": "2022-01-01", "bodies": 5000,
+ "sites": ["gangnam","gwanak","nowon","mapo","seongdong","jongno","seongbuk","gangbuk","eunpyeong","yangcheon","gangseo","gwangjin","dongdaemun","jungnang","guro","geumcheon","dongjak","songpa"]}

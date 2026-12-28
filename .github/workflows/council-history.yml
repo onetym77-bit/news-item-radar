@@ -8,10 +8,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: council-history
-  cancel-in-progress: false
-
 env:
   PYTHONUTF8: "1"
 
@@ -20,12 +16,15 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       sites: ${{ steps.read.outputs.sites }}
+      portal: ${{ steps.read.outputs.portal }}
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - id: read
-        run: echo "sites=$(jq -c .sites council-history-v1/request.json)" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "sites=$(jq -c .sites council-history-v1/request.json)" >> "$GITHUB_OUTPUT"
+          echo "portal=$(jq -c '.portal_bodies != null' council-history-v1/request.json)" >> "$GITHUB_OUTPUT"
 
   site:
     needs: plan
@@ -55,6 +54,8 @@ jobs:
           retention-days: 7
 
   portal:
+    needs: plan
+    if: ${{ needs.plan.outputs.portal == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
