@@ -26,7 +26,9 @@ MAX_RESPONSE_BYTES = 6_000_000
 MAX_ATTEMPTS = 2
 REQUEST_TIMEOUT_SECONDS = 10
 RETRYABLE_HTTP_STATUS = {408, 429, 500, 502, 503, 504}
-DOCID = re.compile(r"CLIKC[0-9]+")
+# CLIKC and CLIKR are both in use; one unknown id rejects a whole list, so the
+# letter is not fixed.
+DOCID = re.compile(r"CLIK[A-Z]+[0-9]+")
 ASSEMBLY_ID = re.compile(r"0020(?:0[2-9]|1[0-9]|2[0-6])")
 
 
@@ -98,6 +100,14 @@ def record_key(url):
     return hashlib.sha256(identity.encode("utf-8")).hexdigest()[:24]
 
 
+def meeting_key(source, row):
+    """One identity per meeting: the portal lists some meetings under two ids."""
+    name = re.sub(r"\[[^\]]*\]|\s", "", str(row.get("MTGNM") or ""))
+    identity = "|".join(str(value or "") for value in (
+        source["id"], row.get("MTG_DE"), row.get("RASMBLY_SESN"), name, row.get("MINTS_ODR")))
+    return hashlib.sha256(identity.encode("utf-8")).hexdigest()[:24]
+
+
 def portal_is_stale(portal_rows, official_rows):
     """Return true only when an official council page proves a later meeting."""
     portal_dates = [row.get("meeting_date", "") for row in portal_rows]
@@ -157,6 +167,7 @@ def list_minutes(source, api_key, limit=20):
             raise ClikAPIError("CLIK list row has invalid meeting date")
         records.append({
             "docid": docid,
+            "meeting_key": meeting_key(source, row),
             "url": public_document_url(docid),
             "meeting_date": meeting_date,
             "label": (

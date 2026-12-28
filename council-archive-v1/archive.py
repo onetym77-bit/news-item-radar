@@ -22,14 +22,14 @@ ROOT = BASE.parent
 DISTRICT = ROOT / "district-council-pilot"
 sys.path.insert(0, str(DISTRICT))
 
-from clik_api import ClikAPIError, fetch_payload, public_document_url  # noqa: E402
+from clik_api import DOCID, ClikAPIError, fetch_payload, public_document_url  # noqa: E402
 
 KST = timezone(timedelta(hours=9))
-DOCID = re.compile(r"CLIKC[0-9]+")
 ASSEMBLY_ID = re.compile(r"0020(?:0[1-9]|1[0-9]|2[0-6])")
 SEOUL_CITY = {
     "id": "seoul_city",
     "name": "서울시의회",
+    "portal_only": True,
     "clik_assembly_id": "002001",
     "list_url": "https://ms.smc.seoul.kr/kr/assembly/main.do",
 }

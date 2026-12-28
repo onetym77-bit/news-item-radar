@@ -100,6 +100,7 @@ SOURCES = [
     },
     {
         "id": "council_minutes",
+        "portal_only": True,  # robots.txt restricts the site; see CLIK_API_RUNBOOK.md
         "name": "서울시의회 회의록",
         "url": "https://ms.smc.seoul.kr/kr/assembly/main.do",
         "role": "BOTH",
@@ -2305,6 +2306,8 @@ def main() -> int:
     metrics: list[dict] = []
     records: list[dict] = []
     for source in SOURCES:
+        if source.get("portal_only"):
+            continue
         metric, source_records = run_source(source)
         metrics.append(metric)
         records.extend(source_records)

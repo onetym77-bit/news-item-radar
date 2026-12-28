@@ -21,6 +21,7 @@ KST = timezone(timedelta(hours=9))
 SEOUL_CITY_SOURCE = {
     "id": "seoul_city",
     "name": "서울시의회",
+    "portal_only": True,
     "clik_assembly_id": "002001",
     "list_url": "https://ms.smc.seoul.kr/kr/assembly/late.do",
     "hosts": ["ms.smc.seoul.kr"],
@@ -163,6 +164,9 @@ class Page(HTMLParser):
             self.title.append(text)
 
 def allowed(url, source):
+    # portal_only: the site's robots.txt restricts crawling (CLIK_API_RUNBOOK.md).
+    if source.get("portal_only"):
+        return False
     u = urlparse(url)
     return u.scheme == "https" and u.hostname in source["hosts"]
 
@@ -476,7 +480,8 @@ def run(source, as_of, count=4, include_archive_body=False):
     if api_error:
         result["api_error"] = api_error
     if listing is None:
-        result["diagnosis"] = "LIST_API_FAILED" if api_error else "LIST_FETCH_FAILED"
+        result["diagnosis"] = ("PORTAL_ONLY" if source.get("portal_only")
+                               else "LIST_API_FAILED" if api_error else "LIST_FETCH_FAILED")
     else:
         selected, total = select_rows(listing, listing_url, source, count)
         result["listed"] = total

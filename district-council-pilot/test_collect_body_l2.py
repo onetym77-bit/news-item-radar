@@ -71,6 +71,15 @@ class BodyL2Tests(unittest.TestCase):
         self.assertEqual(row["api_fallback_reason"], "API_STALE")
         self.assertEqual(row["meeting_date"], "2026-09-22")
 
+    def test_portal_only_council_never_runs_the_site_probe(self):
+        source = {**SOURCE, "portal_only": True}
+        with patch.object(module, "probe_source", side_effect=module.ClikAPIError("down")), \
+                patch.object(module, "run") as site:
+            row = module.safe_probe(source, date(2026, 9, 22), "secret-value")
+        site.assert_not_called()
+        self.assertEqual(row["status"], "UNKNOWN_COLLECTION")
+        self.assertEqual(row["api_fallback_reason"], "ClikAPIError")
+
     def test_api_failure_uses_website_fallback_without_error_message(self):
         with patch.object(module, "probe_source", side_effect=module.ClikAPIError("sensitive")), \
                 patch.object(module, "run", return_value=RESULT):

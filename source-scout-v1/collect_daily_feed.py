@@ -409,7 +409,7 @@ def build_feed(
     metrics: list[dict] = []
     records: list[dict] = []
     for source in module.SOURCES:
-        if source["id"] not in DAILY_SOURCE_IDS:
+        if source["id"] not in DAILY_SOURCE_IDS or source.get("portal_only"):
             continue
         metric, source_records = module.run_source(source)
         metrics.append(metric)

@@ -67,6 +67,10 @@ def safe_probe(source, as_of, api_key=""):
                 portal_result = probe_source(source, as_of, api_key)
             except (ClikAPIError, OSError, ValueError, KeyError, TypeError) as exc:
                 api_fallback_reason = type(exc).__name__
+        if source.get("portal_only"):
+            return summarize(source, portal_result or {
+                "listing_ok": False, "transport": "CLIK_OPEN_API",
+                "api_fallback_reason": api_fallback_reason or "API_KEY_MISSING"})
         result = run(source, as_of, count=1)
         result["transport"] = "COUNCIL_WEBSITE_FALLBACK"
         result["api_fallback_reason"] = api_fallback_reason

@@ -5,6 +5,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import collect  # noqa: E402
@@ -43,6 +44,35 @@ class WindowTests(unittest.TestCase):
         self.assertEqual([r["key"] for r in rows], ["c" * 24])
         merged = collect.merge_rows(collect.pending_documents(WATCH, {"keys": []}), rows)
         self.assertEqual([r["meeting_date"] for r in merged], ["2026-12-20", "2026-12-03", "2026-12-01"])
+
+
+class PortalTests(unittest.TestCase):
+    SOURCE = {"id": "yeongdeungpo", "name": "영등포구", "portal_only": True}
+
+    def test_portal_window_keeps_one_record_per_meeting(self):
+        rows = [{"docid": "CLIKR2", "meeting_key": "m1", "url": "u2", "meeting_date": "2026-12-21"},
+                {"docid": "CLIKC1", "meeting_key": "m1", "url": "u1", "meeting_date": "2026-12-21"},
+                {"docid": "CLIKR3", "meeting_key": "m2", "url": "u3", "meeting_date": "2026-12-11"}]
+        with patch("clik_api.list_minutes", return_value=(rows, 3)):
+            records = collect.portal_window(self.SOURCE, "k", [])["records"]
+        self.assertEqual([(r["key"], r["docid"]) for r in records], [("m1", "CLIKC1"), ("m2", "CLIKR3")])
+
+    def test_portal_failure_is_reported(self):
+        failed = []
+        with patch("clik_api.list_minutes", side_effect=ValueError("down")):
+            self.assertEqual(collect.portal_window(self.SOURCE, "k", failed), {"records": []})
+        self.assertEqual(failed, ["yeongdeungpo"])
+
+    def test_watch_candidates_of_portal_councils_are_left_to_the_portal_window(self):
+        self.assertEqual(collect.pending_documents(WATCH, {"keys": []}, portal_only={"gangnam"}), [])
+
+    def test_restricted_council_sites_cannot_be_requested(self):
+        from collect_pilot import SEOUL_CITY_SOURCE, allowed
+        sources = json.loads(collect.SOURCES.read_text(encoding="utf-8"))
+        restricted = {s["id"] for s in sources if s.get("portal_only")}
+        self.assertEqual(restricted, {"yongsan", "yeongdeungpo"})
+        for source in [*sources, SEOUL_CITY_SOURCE]:
+            self.assertEqual(allowed(source["list_url"], source), not source.get("portal_only"))
 
 
 class QuoteTests(unittest.TestCase):

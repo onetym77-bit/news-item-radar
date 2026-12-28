@@ -102,6 +102,25 @@ class ClikApiTests(unittest.TestCase):
         self.assertEqual(fetch.call_args.kwargs["listCount"], 20)
         self.assertNotIn("secret-value", str(records))
 
+    def test_current_docid_formats_are_accepted(self):
+        for docid in ("CLIKC3403834453390055", "CLIKR1798050483230661"):
+            with patch.object(module, "fetch_payload", return_value=list_payload(list_row(docid))):
+                records, _ = module.list_minutes(SOURCE, "secret-value", 20)
+            self.assertEqual(records[0]["docid"], docid)
+        for docid in ("CLIKR", "CLIKR12&key=x", "", "OTHER123"):
+            with self.assertRaises(module.ClikAPIError):
+                module.public_document_url(docid)
+
+    def test_same_meeting_under_two_ids_has_one_meeting_key(self):
+        first = list_row("CLIKR1798050483230661")
+        final = {**list_row("CLIKC3403834453390055")}
+        first["MTGNM"] = "[임시]본회의"
+        other = {**list_row("CLIKC3403834453390056"), "MINTS_ODR": "2"}
+        with patch.object(module, "fetch_payload", return_value=list_payload(first, final, other)):
+            records, _ = module.list_minutes(SOURCE, "secret-value", 20)
+        self.assertEqual(records[0]["meeting_key"], records[1]["meeting_key"])
+        self.assertNotEqual(records[0]["meeting_key"], records[2]["meeting_key"])
+
     def test_detail_rejects_cross_council_document(self):
         payload = {**list_row(), "RASMBLY_ID": "002003", "MINTS_HTML": "본문"}
         with patch.object(module, "fetch_payload", return_value=payload):
