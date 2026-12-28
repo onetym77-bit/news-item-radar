@@ -23,7 +23,7 @@ jobs:
     # Fork pull requests get neither secrets nor a write token, so they stop at the tests.
     if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.event != 'pull_request' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     permissions:
       contents: write
       actions: read
@@ -55,7 +55,15 @@ jobs:
       - name: Read complaint statistics
         continue-on-error: true
         run: python -X utf8 eungdapso-stats-pilot/watch.py || (sleep 30 && python -X utf8 eungdapso-stats-pilot/watch.py)
-      - name: Read audits, complaint cases, community titles and YouTube ledger (no model call)
+      - name: Compare living population by neighbourhood when a new month is out
+        continue-on-error: true
+        timeout-minutes: 12
+        run: python -X utf8 item-desk-v1/population_change.py
+      - name: Compare shops by neighbourhood and trade when a new quarter is out
+        continue-on-error: true
+        timeout-minutes: 15
+        run: python -X utf8 item-desk-v1/store_change.py
+      - name: Read audits, complaint cases, local papers, community titles and YouTube ledger (no model call)
         continue-on-error: true
         env:
           NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
@@ -77,6 +85,8 @@ jobs:
           mkdir -p desk-state
           cp desk-out/coverage.json desk-state/coverage_latest.json
           cp item-desk-v1/output/views_state.json desk-state/ || true
+          cp item-desk-v1/output/population_state.json desk-state/ || true
+          cp item-desk-v1/output/store_state.json desk-state/ || true
           cp eungdapso-stats-pilot/output/state_latest.json desk-state/eungdapso_state.json
           cp eungdapso-stats-pilot/output/questions_latest.md desk-state/eungdapso_questions.md
       - uses: actions/upload-artifact@v7
@@ -117,8 +127,18 @@ jobs:
           path = root / "views_state.json"
           if path.is_file():
               state = json.loads(path.read_text(encoding="utf-8"))
-              assert set(state) == {"schema", "audits", "community_seen", "community_runs"}
-              assert all(len(key) == 16 for key in state["community_seen"])
+              assert set(state) == {"schema", "audits", "community_seen", "community_runs", "press_seen"}
+              assert all(len(key) == 16 for key in state["community_seen"] + state["press_seen"])
+          path = root / "population_state.json"
+          if path.is_file():  # 고른 동의 월평균만, 원자료 전체는 아님
+              state = json.loads(path.read_text(encoding="utf-8"))
+              assert set(state) == {"schema", "month", "compared_with", "observed_at", "attribution", "rows"}
+              assert len(state["rows"]) <= 40
+          path = root / "store_state.json"
+          if path.is_file():  # 고른 동·업종의 집계만, 점포 목록은 아님
+              state = json.loads(path.read_text(encoding="utf-8"))
+              assert set(state) == {"schema", "quarter", "before", "then", "observed_at", "shops", "trades", "places"}
+              assert len(state["trades"]) + len(state["places"]) <= 40
           PY
       - name: Persist derived files only (never minutes or community titles)
         shell: bash
@@ -126,12 +146,16 @@ jobs:
           mkdir -p item-desk-v1/output
           cp desk-state/coverage_latest.json item-desk-v1/output/
           if [ -f desk-state/views_state.json ]; then cp desk-state/views_state.json item-desk-v1/output/; fi
+          if [ -f desk-state/population_state.json ]; then cp desk-state/population_state.json item-desk-v1/output/; fi
+          if [ -f desk-state/store_state.json ]; then cp desk-state/store_state.json item-desk-v1/output/; fi
           cp desk-state/eungdapso_state.json eungdapso-stats-pilot/output/state_latest.json
           cp desk-state/eungdapso_questions.md eungdapso-stats-pilot/output/questions_latest.md
           git config user.name "news-item-radar-bot"
           git config user.email "news-item-radar-bot@users.noreply.github.com"
           git add -f item-desk-v1/output/coverage_latest.json eungdapso-stats-pilot/output/state_latest.json eungdapso-stats-pilot/output/questions_latest.md
           if [ -f item-desk-v1/output/views_state.json ]; then git add -f item-desk-v1/output/views_state.json; fi
+          if [ -f item-desk-v1/output/population_state.json ]; then git add -f item-desk-v1/output/population_state.json; fi
+          if [ -f item-desk-v1/output/store_state.json ]; then git add -f item-desk-v1/output/store_state.json; fi
           git diff --exit-code HEAD -- agent-system-v1/ITEM_LEDGER.csv agent-system-v1/QUESTION_QUALITY_AUDIT.csv
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Record unified item desk state for run $GITHUB_RUN_ID"

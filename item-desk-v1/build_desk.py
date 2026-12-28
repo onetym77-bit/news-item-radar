@@ -32,7 +32,7 @@ TOTAL_BUDGET = 220_000   # characters of minute text put in front of the judge
 MINUTE_CAP = 14_000
 NOTICE_DAYS = 14
 SOURCE_LABELS = {"MINUTES": "구의회 회의록", "NOTICE": "서울시 고시·공고", "LANDUSE": "도시계획 결정 고시",
-                 "DATA": "원자료 교차대조",
+                 "DATA": "원자료 교차대조", "POPULATION": "동네별 생활인구 변화", "STORE": "동네별 업종 변화", "PRESS": "지역신문 제목",
                  "AUDIT": "서울시 감사 결과", "COMPLAINT_STAT": "민원 통계", "COMPLAINT_CASE": "공개 민원사례",
                  "COMMUNITY": "커뮤니티 글 제목", "YOUTUBE": "유튜브"}
 
@@ -181,7 +181,7 @@ def theme_overlaps(themes, minutes, items):
                         best.append({"key": minute["key"], "district": minute["source_name"], "line": line[:260]})
             rows.append({"theme": theme["name"], "sources": dict(by_source),
                          "districts": sorted({m["source_name"] for _, m in hits}), "lines": best[:4]})
-    evidence = {"DATA", "NOTICE", "LANDUSE", "AUDIT", "COMPLAINT_STAT"}
+    evidence = {"DATA", "POPULATION", "STORE", "NOTICE", "LANDUSE", "AUDIT", "COMPLAINT_STAT"}
     rows.sort(key=lambda r: (-len(evidence & set(r["sources"])), -len(r["sources"]), -len(r["districts"])))
     return rows
 
@@ -226,7 +226,8 @@ def render(items, excerpts, themes, names, coverage):
     lines += [f"- `{r['word']}` {r['item']} «{r['title']}» ↔ {r['district']} {', '.join(r['minutes'])}: …{r['line']}…"
               for r in names] or ["- 없음"]
     lines += ["", "## 3. 회의록 외 자료 전체", ""]
-    for source in ("DATA", "NOTICE", "LANDUSE", "AUDIT", "COMPLAINT_STAT", "COMPLAINT_CASE", "YOUTUBE", "COMMUNITY"):
+    for source in ("DATA", "POPULATION", "STORE", "NOTICE", "LANDUSE", "AUDIT", "COMPLAINT_STAT", "COMPLAINT_CASE", "PRESS",
+                   "YOUTUBE", "COMMUNITY"):
         rows = [i for i in items if i["source"] == source]
         lines += [f"### {SOURCE_LABELS[source]} ({len(rows)}건)", ""]
         for item in rows:
