@@ -1,331 +1,318 @@
 {
  "article_gate": "NOT_EVALUATED",
- "body_missing": [],
- "collected": 40,
+ "body_missing": [
+  "9a80be454505640ed259e726",
+  "232248f7dd91eddbc2eccbea"
+ ],
+ "collected": 38,
  "documents": [
   {
-   "chars": 67659,
-   "key": "bf3dcdc3bce365e220fc9d64",
+   "chars": 23738,
+   "key": "04c9c990478224ea12c3f585",
+   "meeting_date": "2026-12-23",
+   "source_id": "dongjak",
+   "source_name": "동작구",
+   "url": "https://assembly.dongjak.go.kr/viewer/minutes.do?uid=20350"
+  },
+  {
+   "chars": 67685,
+   "key": "32659baccf6f90ed33956280",
    "meeting_date": "2026-12-22",
    "source_id": "mapo",
    "source_name": "마포구",
-   "url": "https://council.mapo.seoul.kr/record/recordView.do?key=1c78f289dbe6dd6b17018e8d902c6c66f0f229609ae9c4f49a0289181cd4bd892443ea9b8e1391d5"
+   "url": "https://council.mapo.seoul.kr/record/recordView.do?key=361e3b4154539c9b97df7a5a2a87e42716598b516a6577f78ebb822fd6fec59588348da6cd654f2d"
   },
   {
-   "chars": 1411,
-   "key": "36833a1d22786c7a317cbfc4",
+   "chars": 46933,
+   "key": "3df5f784f73b1ebcb1af2027",
    "meeting_date": "2026-12-22",
-   "source_id": "mapo",
-   "source_name": "마포구",
-   "url": "https://council.mapo.seoul.kr/record/recordView.do?key=abf1ee4b0dd7287cab68c245cbe77fbc32fc2d61c727a9e42dea820b4e98a3fbafe8f18def505b12"
+   "source_id": "dongjak",
+   "source_name": "동작구",
+   "url": "https://assembly.dongjak.go.kr/viewer/minutes.do?uid=20351"
   },
   {
-   "chars": 28010,
-   "key": "dbcb14304180494cc987a9f3",
+   "chars": 11971,
+   "key": "5af415e3239af571d006e0e9",
    "meeting_date": "2026-12-21",
-   "source_id": "mapo",
-   "source_name": "마포구",
-   "url": "https://council.mapo.seoul.kr/record/recordView.do?key=463513c8158e1782d6ed6cbc498436c0640f2dcda87a1974fc2a8ae080a53779a15b2ba52e44021b"
+   "source_id": "dongjak",
+   "source_name": "동작구",
+   "url": "https://assembly.dongjak.go.kr/viewer/minutes.do?uid=20347"
   },
   {
-   "chars": 3451,
-   "key": "a46f936807999e1ad97b38e0",
-   "meeting_date": "2026-12-21",
-   "source_id": "mapo",
-   "source_name": "마포구",
-   "url": "https://council.mapo.seoul.kr/record/recordView.do?key=d9748ae2bb65a261a8eac2c84df20336bc7b662c0fbec15f07d4a7a9ea7bf84c1e0d92ca680ec983"
-  },
-  {
-   "chars": 38212,
-   "key": "74853749f9ed8d9bf13e5b57",
-   "meeting_date": "2026-12-21",
-   "source_id": "yeongdeungpo",
-   "source_name": "영등포구",
-   "url": "https://www.ydpc.go.kr/mnts/asvr/cnts/mnt/mntViewer.php?params=Tll2bnFHdmRIQ1ZKRS9iWFR5citodz09"
-  },
-  {
-   "chars": 25821,
-   "key": "e465517ee0112f25f810fe7d",
+   "chars": 53227,
+   "key": "0fac97578ab8293ef5cbd081",
    "meeting_date": "2026-12-18",
+   "source_id": "jungnang",
+   "source_name": "중랑구",
+   "url": "https://council.jungnang.go.kr/viewer/minutes.do?uid=6761"
+  },
+  {
+   "chars": 4202,
+   "key": "f30897c99937390b0b045369",
+   "meeting_date": "2026-12-17",
+   "source_id": "jungnang",
+   "source_name": "중랑구",
+   "url": "https://council.jungnang.go.kr/viewer/minutes.do?uid=6764"
+  },
+  {
+   "chars": 29276,
+   "key": "09307fb7e3e6b4cb3ab112a1",
+   "meeting_date": "2026-12-17",
+   "source_id": "songpa",
+   "source_name": "송파구",
+   "url": "https://council.songpa.go.kr/record/recordView.do?key=ca74ae76d4bea0b81f840bcb71e918f7d6d2dc8bc8cb35f9d7057572afc09f221e69d9a957f3d0b2"
+  },
+  {
+   "chars": 90659,
+   "key": "74fae44b20224cbea3735f58",
+   "meeting_date": "2026-12-15",
+   "source_id": "jungnang",
+   "source_name": "중랑구",
+   "url": "https://council.jungnang.go.kr/viewer/minutes.do?uid=6763"
+  },
+  {
+   "chars": 186618,
+   "key": "3b72492b0e94d434577be047",
+   "meeting_date": "2026-12-14",
+   "source_id": "jungnang",
+   "source_name": "중랑구",
+   "url": "https://council.jungnang.go.kr/viewer/minutes.do?uid=6762"
+  },
+  {
+   "chars": 104224,
+   "key": "7b1f026db24a4f8a1b9aed5d",
+   "meeting_date": "2026-12-11",
    "source_id": "gwanak",
    "source_name": "관악구",
-   "url": "https://www.ga21c.seoul.kr/viewer/minutes.do?uid=6532"
+   "url": "https://www.ga21c.seoul.kr/viewer/minutes.do?uid=6540"
   },
   {
-   "chars": 44505,
-   "key": "22e19f4558ea78c35414f184",
-   "meeting_date": "2026-12-18",
-   "source_id": "nowon",
-   "source_name": "노원구",
-   "url": "https://council.nowon.kr/record/recordView.do?key=31910c33faed6d4449b163b288b3c7c355ee1b8162fd4241fa426765f8b31316caace2b9776f3097"
+   "chars": 143698,
+   "key": "84f64ea082d6f9b3dd334b87",
+   "meeting_date": "2026-12-11",
+   "source_id": "jungnang",
+   "source_name": "중랑구",
+   "url": "https://council.jungnang.go.kr/viewer/minutes.do?uid=6760"
   },
   {
-   "chars": 31992,
-   "key": "e35b120691c1baec7c69c44d",
-   "meeting_date": "2026-12-18",
-   "source_id": "junggu",
-   "source_name": "중구",
-   "url": "https://council.junggu.seoul.kr/record/main?uid=6603"
-  },
-  {
-   "chars": 46006,
-   "key": "eb72e43013be9ef8e8080609",
-   "meeting_date": "2026-12-18",
-   "source_id": "seongbuk",
-   "source_name": "성북구",
-   "url": "https://www.sbc.go.kr/record/recordView.do?key=14f0fd5f1c98f6e71193909b3e259abe556deb089eb9098444c74acc602d336f28bbda82ca64a49a"
-  },
-  {
-   "chars": 65018,
-   "key": "8d3636bad081db7530f1a3f9",
-   "meeting_date": "2026-12-18",
-   "source_id": "dobong",
-   "source_name": "도봉구",
-   "url": "https://www.council-dobong.seoul.kr/meeting/confer/popup.do?ntime=359&contype=1&subtype=0&num=4&istemp=1"
-  },
-  {
-   "chars": 6094,
-   "key": "682b40a7554aa1ba2d6a39b2",
-   "meeting_date": "2026-12-18",
-   "source_id": "songpa",
-   "source_name": "송파구",
-   "url": "https://council.songpa.go.kr/record/recordView.do?key=3afeb15fe252483f43a2f4437fee4fae28f8bac92d267debde36bf258cfdbe03b7b75c59fb8b85ad"
-  },
-  {
-   "chars": 17739,
-   "key": "518cb0da9a460e5a81597755",
-   "meeting_date": "2026-12-17",
-   "source_id": "gangnam",
-   "source_name": "강남구",
-   "url": "https://www.gncouncil.go.kr/viewer/minutes.do?uid=9295"
-  },
-  {
-   "chars": 18795,
-   "key": "466e27f54c08d34205e7169c",
-   "meeting_date": "2026-12-17",
-   "source_id": "guro",
-   "source_name": "구로구",
-   "url": "https://www.guroc.go.kr/meeting/confer/popup.do?ntime=351&contype=1&subtype=0&num=5&istemp=1"
-  },
-  {
-   "chars": 29280,
-   "key": "758de29b4eeffe6cb6e272fd",
-   "meeting_date": "2026-12-17",
-   "source_id": "songpa",
-   "source_name": "송파구",
-   "url": "https://council.songpa.go.kr/record/recordView.do?key=87a6d2812899da0d6c268ebfae9a36b17bb6c57ed5c4494f54e9430664d1ace55dca9afe0528e85b"
-  },
-  {
-   "chars": 60373,
-   "key": "15db348f431293b7404e1977",
-   "meeting_date": "2026-12-16",
-   "source_id": "gwanak",
-   "source_name": "관악구",
-   "url": "https://www.ga21c.seoul.kr/viewer/minutes.do?uid=6531"
-  },
-  {
-   "chars": 86349,
-   "key": "8cb51bbc2c2fc2e9385a5435",
-   "meeting_date": "2026-12-16",
-   "source_id": "dobong",
-   "source_name": "도봉구",
-   "url": "https://www.council-dobong.seoul.kr/meeting/confer/popup.do?ntime=359&contype=1&subtype=0&num=2&istemp=1"
-  },
-  {
-   "chars": 22114,
-   "key": "d6976e0e671b0cac809d1f62",
-   "meeting_date": "2026-12-16",
-   "source_id": "eunpyeong",
-   "source_name": "은평구",
-   "url": "https://council.ep.go.kr/viewer/minutes.do?uid=6156"
-  },
-  {
-   "chars": 889,
-   "key": "f7a1c2eaa68aabf65a8b2c6d",
-   "meeting_date": "2026-12-16",
-   "source_id": "songpa",
-   "source_name": "송파구",
-   "url": "https://council.songpa.go.kr/record/recordView.do?key=b758b584b1cd18e65e518b5d55168410c10d60094ae32605e79c3cd92aad64d893de1c2da55b807e"
-  },
-  {
-   "chars": 572,
-   "key": "8fa5f8e4b84eb0b14c0796d7",
-   "meeting_date": "2026-12-16",
-   "source_id": "songpa",
-   "source_name": "송파구",
-   "url": "https://council.songpa.go.kr/record/recordView.do?key=714a8945574810c6e732cfb76f0773f76e2f9ffd4073456bcbbef97d45d8a9448603db6013537ae5"
-  },
-  {
-   "chars": 22928,
-   "key": "95f18304f4f2f62b1d843041",
-   "meeting_date": "2026-12-15",
-   "source_id": "gangnam",
-   "source_name": "강남구",
-   "url": "https://www.gncouncil.go.kr/viewer/minutes.do?uid=9280"
-  },
-  {
-   "chars": 138912,
-   "key": "a40f123e082e0301cefdc996",
-   "meeting_date": "2026-12-15",
-   "source_id": "mapo",
-   "source_name": "마포구",
-   "url": "https://council.mapo.seoul.kr/record/recordView.do?key=f277b17ee66b5414b7531def145e29102ad1d2c5bb6ebd60534f499839a4c8c857b9b726a47ebcb7"
-  },
-  {
-   "chars": 42331,
-   "key": "b39a672d50dd07942d61e9f5",
-   "meeting_date": "2026-12-15",
+   "chars": 1504,
+   "key": "74804fb5f73ba042a45cc4c5",
+   "meeting_date": "2026-12-10",
    "source_id": "gangbuk",
    "source_name": "강북구",
-   "url": "https://council.gangbuk.go.kr/viewer/minutes.do?uid=8887"
+   "url": "https://council.gangbuk.go.kr/viewer/minutes.do?uid=8883"
   },
   {
-   "chars": 41479,
-   "key": "bedb20a2c5a0cb225c364c67",
-   "meeting_date": "2026-12-15",
-   "source_id": "eunpyeong",
-   "source_name": "은평구",
-   "url": "https://council.ep.go.kr/viewer/minutes.do?uid=6155"
+   "chars": 2150,
+   "key": "d57f42320eb51c81e02a6ec3",
+   "meeting_date": "2026-12-10",
+   "source_id": "jungnang",
+   "source_name": "중랑구",
+   "url": "https://council.jungnang.go.kr/viewer/minutes.do?uid=6753"
   },
   {
-   "chars": 4855,
-   "key": "3b77b4c2c4fd29b0b017fb81",
-   "meeting_date": "2026-12-15",
-   "source_id": "eunpyeong",
-   "source_name": "은평구",
-   "url": "https://council.ep.go.kr/viewer/minutes.do?uid=6157"
+   "chars": 52481,
+   "key": "2360d7b2ad5d07548b67eb8a",
+   "meeting_date": "2026-12-10",
+   "source_id": "jungnang",
+   "source_name": "중랑구",
+   "url": "https://council.jungnang.go.kr/viewer/minutes.do?uid=6757"
   },
   {
-   "chars": 195101,
-   "key": "d4e80208ec6878fcb92c999f",
-   "meeting_date": "2026-12-14",
-   "source_id": "mapo",
-   "source_name": "마포구",
-   "url": "https://council.mapo.seoul.kr/record/recordView.do?key=d35c69d5c38ed933d1be71ede5fbbd718e1461be548f49050774bd314f43756f4c629fb5c14d8c6b"
-  },
-  {
-   "chars": 60496,
-   "key": "1a56bbfb86104abb39179bb1",
-   "meeting_date": "2026-12-14",
-   "source_id": "eunpyeong",
-   "source_name": "은평구",
-   "url": "https://council.ep.go.kr/viewer/minutes.do?uid=6153"
-  },
-  {
-   "chars": 3668,
-   "key": "cfd7bc178b4c32e1f32af601",
-   "meeting_date": "2026-12-14",
-   "source_id": "eunpyeong",
-   "source_name": "은평구",
-   "url": "https://council.ep.go.kr/viewer/minutes.do?uid=6150"
-  },
-  {
-   "chars": 27287,
-   "key": "713906c4efa77636e9fcc093",
-   "meeting_date": "2026-12-14",
-   "source_id": "seodaemun",
-   "source_name": "서대문구",
-   "url": "https://ams.sdmcouncil.go.kr/assem/viewer.do?minId=9396"
-  },
-  {
-   "chars": 20451,
-   "key": "f59942a75b789e7fee078f64",
-   "meeting_date": "2026-12-14",
-   "source_id": "seodaemun",
-   "source_name": "서대문구",
-   "url": "https://ams.sdmcouncil.go.kr/assem/viewer.do?minId=9394"
-  },
-  {
-   "chars": 32599,
-   "key": "653faf701e6ae74cff53dbd9",
-   "meeting_date": "2026-12-14",
+   "chars": 4663,
+   "key": "d7a05b788075abb211181627",
+   "meeting_date": "2026-12-10",
    "source_id": "geumcheon",
    "source_name": "금천구",
-   "url": "https://council.geumcheon.go.kr/council/viewer/minutes/3004.do"
+   "url": "https://council.geumcheon.go.kr/council/viewer/minutes/3000.do"
   },
   {
-   "chars": 104216,
-   "key": "5f4c72daf901b7f48aa898f7",
-   "meeting_date": "2026-12-11",
+   "chars": 2331,
+   "key": "fbd5824c4fccb0e19dd89d35",
+   "meeting_date": "2026-12-10",
+   "source_id": "yeongdeungpo",
+   "source_name": "영등포구",
+   "url": "https://www.ydpc.go.kr/mnts/asvr/cnts/mnt/mntViewer.php?params=S2paNmI2UFlRNFc2SEFpRnBYWm9lZz09"
+  },
+  {
+   "chars": 1990,
+   "key": "f79ed2bca1c1ae7fa205570c",
+   "meeting_date": "2026-12-10",
+   "source_id": "yeongdeungpo",
+   "source_name": "영등포구",
+   "url": "https://www.ydpc.go.kr/mnts/asvr/cnts/mnt/mntViewer.php?params=R1pxL3hXWmVaSG5icUdhOWYwcEZ6dz09"
+  },
+  {
+   "chars": 2340,
+   "key": "b7c20c04c4cd769d4c39c711",
+   "meeting_date": "2026-12-10",
+   "source_id": "dongjak",
+   "source_name": "동작구",
+   "url": "https://assembly.dongjak.go.kr/viewer/minutes.do?uid=20344"
+  },
+  {
+   "chars": 1407,
+   "key": "ea00123c0ead0b760e1dde13",
+   "meeting_date": "2026-12-10",
+   "source_id": "dongjak",
+   "source_name": "동작구",
+   "url": "https://assembly.dongjak.go.kr/viewer/minutes.do?uid=20348"
+  },
+  {
+   "chars": 58559,
+   "key": "c2e1ff632df331b46ff34a0c",
+   "meeting_date": "2026-12-10",
+   "source_id": "seocho",
+   "source_name": "서초구",
+   "url": "https://sdc.seoul.kr/main/minutes/html/MinutesView.do?MINTS_SN=5529"
+  },
+  {
+   "chars": 208808,
+   "key": "b3ea7ed9a87f014385941e32",
+   "meeting_date": "2026-12-10",
+   "source_id": "songpa",
+   "source_name": "송파구",
+   "url": "https://council.songpa.go.kr/record/recordView.do?key=8f284391c0bc4e797fa2a2661fc2469ff9a95afe9f7fab09958457d6b81b965e2e8a4c5b7179d78a"
+  },
+  {
+   "chars": 14372,
+   "key": "5fbcef84b4520d8abd6afe30",
+   "meeting_date": "2026-12-09",
    "source_id": "gwanak",
    "source_name": "관악구",
-   "url": "https://www.ga21c.seoul.kr/viewer/minutes.do?uid=6530"
+   "url": "https://www.ga21c.seoul.kr/viewer/minutes.do?uid=6533"
   },
   {
-   "chars": 1280,
-   "key": "489d732ad909d42f5e3789e7",
-   "meeting_date": "2026-12-11",
-   "source_id": "mapo",
-   "source_name": "마포구",
-   "url": "https://council.mapo.seoul.kr/record/recordView.do?key=4fcf6870cd925b9861bfcef47a3ef2fa3cbf24751da42acadfd0d6e2260a9792ff17e13fe65533e9"
-  },
-  {
-   "chars": 129695,
-   "key": "2b5118de0f00c6d153abefec",
-   "meeting_date": "2026-12-11",
-   "source_id": "mapo",
-   "source_name": "마포구",
-   "url": "https://council.mapo.seoul.kr/record/recordView.do?key=12a491ada008b004188e69d386d1daa5b43e729185ae3744be51552c7696e09ffb962aed0922221c"
-  },
-  {
-   "chars": 8992,
-   "key": "18ada3c60add0e7b6685f787",
-   "meeting_date": "2026-12-11",
-   "source_id": "jongno",
-   "source_name": "종로구",
-   "url": "https://bookcouncil.jongno.go.kr/record/recordView.do?key=01aca4c30dc752c2f461ff83c6e3676400c0ab86875ac5858476295f908052fde08ade1afb6d92e9"
-  },
-  {
-   "chars": 2196,
-   "key": "31109e0921fc506d6e99e172",
-   "meeting_date": "2026-12-11",
+   "chars": 39963,
+   "key": "3c7d83d67e53b6b0e84285b3",
+   "meeting_date": "2026-12-09",
    "source_id": "eunpyeong",
    "source_name": "은평구",
-   "url": "https://council.ep.go.kr/viewer/minutes.do?uid=6151"
+   "url": "https://council.ep.go.kr/viewer/minutes.do?uid=6159"
   },
   {
-   "chars": 28390,
-   "key": "b86d56549029aed810e7f086",
-   "meeting_date": "2026-12-11",
+   "chars": 612,
+   "key": "c99230b952cbea17ba4747f5",
+   "meeting_date": "2026-12-09",
+   "source_id": "jungnang",
+   "source_name": "중랑구",
+   "url": "https://council.jungnang.go.kr/viewer/minutes.do?uid=6754"
+  },
+  {
+   "chars": 2512,
+   "key": "7eb6d0e79529f6eddcdb64bc",
+   "meeting_date": "2026-12-09",
+   "source_id": "jungnang",
+   "source_name": "중랑구",
+   "url": "https://council.jungnang.go.kr/viewer/minutes.do?uid=6749"
+  },
+  {
+   "chars": 756,
+   "key": "7e8fae655149ca4de3e37d20",
+   "meeting_date": "2026-12-09",
+   "source_id": "geumcheon",
+   "source_name": "금천구",
+   "url": "https://council.geumcheon.go.kr/council/viewer/minutes/2999.do"
+  },
+  {
+   "chars": 17159,
+   "key": "eff9229d0550a751967c5bbf",
+   "meeting_date": "2026-12-09",
    "source_id": "yeongdeungpo",
    "source_name": "영등포구",
-   "url": "https://www.ydpc.go.kr/mnts/asvr/cnts/mnt/mntViewer.php?params=ZEJLVGVNYVZwbVoraU1NRXpPNlRNdz09"
+   "url": "https://www.ydpc.go.kr/mnts/asvr/cnts/mnt/mntViewer.php?params=ZTlIeld0WTllWjRnRU4vNVFNL21rUT09"
   },
   {
-   "chars": 1553,
-   "key": "7697e627b56f64b56977f9ab",
-   "meeting_date": "2026-12-11",
+   "chars": 77716,
+   "key": "240aeca3db616940d3e637ac",
+   "meeting_date": "2026-12-09",
    "source_id": "yeongdeungpo",
    "source_name": "영등포구",
-   "url": "https://www.ydpc.go.kr/mnts/asvr/cnts/mnt/mntViewer.php?params=eXMxUENYem1WbUxBV2RlR2VqQzEzdz09"
+   "url": "https://www.ydpc.go.kr/mnts/asvr/cnts/mnt/mntViewer.php?params=NTVTQ09vZUlyWXRRNDdnT0tUTnVvZz09"
   },
   {
-   "chars": 72252,
-   "key": "54b03512c63c2fb2ec8eea25",
-   "meeting_date": "2026-12-10",
+   "chars": 70917,
+   "key": "7dc5b1fbb49152b109ca78bf",
+   "meeting_date": "2026-12-09",
+   "source_id": "yeongdeungpo",
+   "source_name": "영등포구",
+   "url": "https://www.ydpc.go.kr/mnts/asvr/cnts/mnt/mntViewer.php?params=V2pYZWRHM0RpWmJwNy8zQmxRWkhUUT09"
+  },
+  {
+   "chars": 56024,
+   "key": "4f13c44a71efd5d338e7e585",
+   "meeting_date": "2026-12-09",
+   "source_id": "seocho",
+   "source_name": "서초구",
+   "url": "https://sdc.seoul.kr/main/minutes/html/MinutesView.do?MINTS_SN=5528"
+  },
+  {
+   "chars": 3098,
+   "key": "78529901eb8176cb3800c3e5",
+   "meeting_date": "2026-12-08",
    "source_id": "gwanak",
    "source_name": "관악구",
-   "url": "https://www.ga21c.seoul.kr/viewer/minutes.do?uid=6472"
+   "url": "https://www.ga21c.seoul.kr/viewer/minutes.do?uid=6473"
   },
   {
-   "chars": 40093,
-   "key": "734e69730302309ae6d41013",
-   "meeting_date": "2026-12-10",
-   "source_id": "mapo",
-   "source_name": "마포구",
-   "url": "https://council.mapo.seoul.kr/record/recordView.do?key=ee70aa4ed198626924d16cdcdd7e50cc1d89e9deb1740f9bfadc17c5dac2967d5c38831c928f943f"
+   "chars": 3129,
+   "key": "0ede859702e031d892bd6abc",
+   "meeting_date": "2026-12-08",
+   "source_id": "gwanak",
+   "source_name": "관악구",
+   "url": "https://www.ga21c.seoul.kr/viewer/minutes.do?uid=6481"
   },
   {
-   "chars": 1516,
-   "key": "1485538cf1796be688775f07",
-   "meeting_date": "2026-12-10",
-   "source_id": "mapo",
-   "source_name": "마포구",
-   "url": "https://council.mapo.seoul.kr/record/recordView.do?key=98ba81143920e87ec7e8480c7e698448e854a8541939b9208b3e30b306c0ed05900db5ece9c6ac61"
+   "chars": 2783,
+   "key": "72300ac1f24169c3745974fe",
+   "meeting_date": "2026-12-08",
+   "source_id": "gangbuk",
+   "source_name": "강북구",
+   "url": "https://council.gangbuk.go.kr/viewer/minutes.do?uid=8880"
+  },
+  {
+   "chars": 229747,
+   "key": "3b443ff736a1c66c842b9f8f",
+   "meeting_date": "2026-12-08",
+   "source_id": "eunpyeong",
+   "source_name": "은평구",
+   "url": "https://council.ep.go.kr/viewer/minutes.do?uid=6158"
+  },
+  {
+   "chars": 98435,
+   "key": "fe4f21c7bd1f6cfaaa952ec6",
+   "meeting_date": "2026-12-08",
+   "source_id": "jungnang",
+   "source_name": "중랑구",
+   "url": "https://council.jungnang.go.kr/viewer/minutes.do?uid=6759"
+  },
+  {
+   "chars": 54370,
+   "key": "e40adee10526d74c64fdbf90",
+   "meeting_date": "2026-12-08",
+   "source_id": "guro",
+   "source_name": "구로구",
+   "url": "https://www.guroc.go.kr/meeting/confer/popup.do?ntime=351&contype=2&subtype=2&num=4&istemp=1"
+  },
+  {
+   "chars": 3355,
+   "key": "e28d9277eea1da50e4db92bd",
+   "meeting_date": "2026-12-08",
+   "source_id": "geumcheon",
+   "source_name": "금천구",
+   "url": "https://council.geumcheon.go.kr/council/viewer/minutes/2998.do"
+  },
+  {
+   "chars": 49808,
+   "key": "95932881585f038f4badf093",
+   "meeting_date": "2026-12-08",
+   "source_id": "geumcheon",
+   "source_name": "금천구",
+   "url": "https://council.geumcheon.go.kr/council/viewer/minutes/3003.do"
   }
  ],
  "model_calls": 0,
- "observed_at": "2026-12-28T09:03:05+09:00",
+ "observed_at": "2026-12-28T12:20:24+09:00",
  "pending": 40,
  "schema": 1
 }
