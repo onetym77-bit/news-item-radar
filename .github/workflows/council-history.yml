@@ -1,0 +1,38 @@
+name: Council minutes history (collection only)
+
+on:
+  push:
+    branches: ["claude/project-thread-4w0dse"]
+    paths: ["council-history-v1/request.json"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: council-history
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Probe portal index and official sites
+        env:
+          CLIK_API_KEY: ${{ secrets.CLIK_API_KEY }}
+        run: python -X utf8 council-history-v1/probe.py "$RUNNER_TEMP/probe"
+      - name: Deliver as a draft-release asset
+        run: |
+          (cd "$RUNNER_TEMP/probe" && zip -qr "$RUNNER_TEMP/probe-$GITHUB_RUN_ID.zip" .)
+          bash council-history-v1/deliver.sh "$RUNNER_TEMP/probe-$GITHUB_RUN_ID.zip"
