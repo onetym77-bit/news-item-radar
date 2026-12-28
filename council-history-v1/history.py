@@ -180,7 +180,7 @@ def tree_junggu(reader, rows):
             return None
         data = {k: node[k] for k in keys if node.get(k) is not None}
         path = f"/kr/minutes/ajax_{node['mode']}_list"
-        return (path, {**data, **token}) if node["mode"] == "session" else (path + "?" + urlencode({**data, **token}),)
+        return path, {**data, **token}
 
     def leaf(node):
         found = re.search(r"uid['\"\\]*\s*[=:]\s*['\"\\]*(\d+)", json.dumps(node))

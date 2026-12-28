@@ -79,9 +79,12 @@ def main():
             continue
         kept, errors = 0, []
         with gzip.open(OUT / f"portal-{source['id']}.jsonl.gz", "wt", encoding="utf-8") as handle:
-            for item in found.get(source["id"], [])[:limit]:
-                if item["docid"] in done:
-                    continue
+            waiting = [r for r in found.get(source["id"], []) if r["docid"] not in done]
+            # Audits first, then floor questions and budgets: a day's quota does not cover everything.
+            rank = {r["docid"]: next((i for i, w in enumerate(("감사", "본회의", "예산결산")) if w in r["label"]), 3) for r in waiting}
+            waiting.sort(key=lambda r: r["meeting_date"], reverse=True)
+            waiting.sort(key=lambda r: rank[r["docid"]])
+            for item in waiting[:limit]:
                 try:
                     record = detail_record(source, item, KEY)
                 except Exception as exc:

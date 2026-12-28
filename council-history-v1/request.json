@@ -1,3 +1,4 @@
-{"mode": "trial", "since": "2022-01-01", "bodies": 3,
- "sites": ["junggu","seocho","seodaemun","dobong","gangdong"],
- "portal_bodies": {"seoul_city": 3, "yongsan": 3, "yeongdeungpo": 3}}
+{"mode": "full", "since": "2022-01-01", "bodies": 5000,
+ "sites": ["seocho","seodaemun","dobong","dongdaemun","junggu","gangdong"],
+ "portal": ["seoul_city", "yongsan", "yeongdeungpo"],
+ "portal_bodies": {"seoul_city": 400, "yongsan": 230, "yeongdeungpo": 230}}
