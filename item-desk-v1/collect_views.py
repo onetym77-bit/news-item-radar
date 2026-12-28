@@ -42,7 +42,7 @@ OTHER_REGIONS = ("부산", "대구", "인천", "광주", "대전", "울산", "�
                  "전남", "전라", "경북", "경남", "경상", "수원", "용인", "고양", "성남", "부천", "안산", "안양", "남양주", "화성",
                  "평택", "의정부", "김포", "파주", "광명", "하남", "오산", "천안", "청주", "전주", "포항", "창원", "영종도")
 LANDUSE_URL = "https://www.eum.go.kr/web/gs/gv/gvGosiList.jsp"
-LANDUSE_DAYS = 14
+LANDUSE_DAYS = 30
 CONTACT = re.compile(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|(?<!\d)0\d{1,2}[-. )]?\d{3,4}[-. ]?\d{4}(?!\d)")
 
 
@@ -129,7 +129,7 @@ def landuse_items(page, today, days=LANDUSE_DAYS):
 
 def collect_landuse(_state):  # pragma: no cover - network
     today = datetime.now(KST).date()
-    # 날짜 조건은 목록을 지나치게 줄여, 최근 50건을 받아 날짜로 거른다.
+    # 서울 목록을 최신순으로 받아 날짜는 여기서 거른다.
     form = urlencode({"select2": "1100000000", "listSize": 50, "pageNo": 1})
     req = Request(LANDUSE_URL, data=form.encode(), headers={"User-Agent": "NewsItemRadarReadOnlyPilot/1.0"})
     with urlopen(req, timeout=25) as resp:
