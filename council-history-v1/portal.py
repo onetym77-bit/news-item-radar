@@ -6,6 +6,7 @@ Used where the council's robots.txt restricts crawling. Usage: portal.py <out di
 import gzip
 import json
 import os
+import re
 import sys
 import time
 from pathlib import Path
@@ -13,7 +14,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "council-archive-v1"), str(ROOT / "district-council-pilot")]
 from archive import detail_record, load_sources, parse_meeting_date, safe_error_reason  # noqa: E402
-from clik_api import fetch_payload, public_document_url  # noqa: E402
+import clik_api  # noqa: E402
+from clik_api import fetch_payload  # noqa: E402
+import archive  # noqa: E402
+
+# Document ids are only passed back to the portal; newer ones no longer match CLIKC+digits.
+clik_api.DOCID = archive.DOCID = re.compile(r"[A-Za-z0-9_\-]{6,80}")
+public_document_url = clik_api.public_document_url
 
 REQ = json.loads((Path(__file__).parent / "request.json").read_text())
 SINCE, OUT, KEY = REQ["since"], Path(sys.argv[1]), os.environ["CLIK_API_KEY"]
@@ -34,7 +41,7 @@ def index(source):
         dates = []
         for row in entries:
             when = parse_meeting_date(row.get("MTG_DE"))
-            if row.get("RASMBLY_ID") != source["clik_assembly_id"] or not when or not row.get("DOCID"):
+            if row.get("RASMBLY_ID") != source["clik_assembly_id"] or not when or not clik_api.DOCID.fullmatch(str(row.get("DOCID") or "")):
                 odd.append(row)
                 continue
             dates.append(when)

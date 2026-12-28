@@ -13,10 +13,11 @@ import sys
 import time
 from pathlib import Path
 from urllib.parse import urlencode, urljoin
+from urllib.request import HTTPCookieProcessor, build_opener, install_opener
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "district-council-pilot")]
-from collect_pilot import Client, canonical, detail_from, norm, select_rows, transcript  # noqa: E402
+from collect_pilot import Client, canonical, day, detail_from, norm, select_rows, transcript  # noqa: E402
 
 REQ = json.loads((Path(__file__).parent / "request.json").read_text())
 SINCE = REQ["since"]
@@ -33,21 +34,16 @@ PAGED = {
     "seongdong": "/kr/assembly/late?reform=list&page={n}&search_code=council&filter=latest",
     "gwangjin": "/kr/assembly/late?reform=list&page={n}&search_code=council&filter=latest",
     "yangcheon": "/kr/assembly/late?reform=list&page={n}&search_code=council&filter=latest",
-    "junggu": "/kr/minutes/late?reform=list&page={n}",
-    "seocho": "/kr/minutes/pages/late.do?pageIndex={n}",
 }
 TERMS = {"gangbuk": "/kr/minutes/search.do?flag=all&mem_sch=all&cmt_sch=all&th_sch={t}&page={n}"}
 SESSIONS = {"dobong", "gangseo", "guro", "gangdong"}
-SCRIPTS = {
-    "junggu": ["/files/kr/minutes/table/index.js"],
-    "seodaemun": ["/module/assem/js/search/simple/session.js", "/module/assem/js/search/simple/year.js"],
-    "seocho": ["/kr/minutes/pages/period_Ajax.do?type=th"],
-}
+TREES = {"junggu", "seocho", "seodaemun"}
 
 
 class Reader:
     def __init__(self, source, out):
         self.source, self.out, self.log = source, out, []
+        install_opener(build_opener(HTTPCookieProcessor()))  # some lists tie a form token to a session cookie
 
     def get(self, path, form=None, keep=""):
         url = urljoin(self.source["list_url"], path)
@@ -115,6 +111,104 @@ def sessions(reader, rows):
     return " ".join(note)
 
 
+def as_json(page):
+    try:
+        return json.loads(page.raw_html) if page else None
+    except ValueError:
+        return None
+
+
+def add(reader, rows, url, label, when):
+    url = canonical(urljoin(reader.source["list_url"], url), reader.source)
+    rows.setdefault(url, {"url": url, "label": norm(re.sub(r"<[^>]+>", " ", label)), "meeting_date": when,
+                          "provisional": "임시회의록" in label or "[임시]" in label})
+
+
+def recent(title):
+    """False only when a node's own date range ended before the start date."""
+    dates = re.findall(r"(\d{4})[.\-](\d{1,2})[.\-](\d{1,2})", title)
+    return not dates or max("%s-%02d-%02d" % (y, int(m), int(d)) for y, m, d in dates) >= SINCE
+
+
+def walk(reader, rows, children, leaf, nodes, path, depth=0):
+    failed = 0
+    for i, node in enumerate(nodes or []):
+        title = str(node.get("title") or "")
+        if not recent(title):
+            continue
+        found = leaf(node)
+        if found:
+            add(reader, rows, found, f"{path} {title}", day(title) or day(path))
+            continue
+        request = children(node)
+        if not request or depth > 5:
+            continue
+        page = reader.get(*request, keep=f"tree{depth}" if i == 0 else "")
+        below = as_json(page)
+        if below is None:
+            failed += 1
+            continue
+        failed += walk(reader, rows, children, leaf, below, f"{path} {title}", depth + 1)
+    return failed
+
+
+def tree_seocho(reader, rows):
+    base = "/kr/minutes/pages/period_Ajax.do?type="
+
+    def children(node):
+        mode = node.get("mode")
+        keys = {"cha": ("th", "sesn"), "committee": ("th", "mtgnm_id", "sesn"), "odr": ("th", "mtgnm_id", "sesn")}.get(mode)
+        return keys and (base + mode + "&" + urlencode({k: node[k] for k in keys if k in node}),)
+
+    def leaf(node):
+        found = re.search(r"MINTS_SN=(\d+)", json.dumps(node))
+        number = found.group(1) if found else node.get("mints_sn") or node.get("MINTS_SN")
+        return number and f"/main/minutes/html/MinutesView.do?MINTS_SN={number}"
+
+    top = as_json(reader.get(base + "th", keep="tree"))
+    return f"TREE failed={walk(reader, rows, children, leaf, top, '')}"
+
+
+def tree_junggu(reader, rows):
+    entry = reader.get("/kr/minutes/table", keep="table")
+    token = dict(re.findall(r"'(jy_tName)'\s*:\s*'([0-9a-f]+)'", entry.raw_html if entry else ""))
+
+    def children(node):
+        keys = {"session": ("cl_type", "th"), "committee": ("cl_type", "th", "session", "type"),
+                "order": ("xml_file", "cl_type", "th", "session", "code")}.get(node.get("mode"))
+        if not keys:
+            return None
+        data = {k: node[k] for k in keys if node.get(k) is not None}
+        path = f"/kr/minutes/ajax_{node['mode']}_list"
+        return (path, {**data, **token}) if node["mode"] == "session" else (path + "?" + urlencode({**data, **token}),)
+
+    def leaf(node):
+        found = re.search(r"uid['\"\\]*\s*[=:]\s*['\"\\]*(\d+)", json.dumps(node))
+        return found and f"/record/main?uid={found.group(1)}"
+
+    top = as_json(reader.get("/kr/minutes/ajax_th_list", form=token, keep="tree"))
+    return f"TREE failed={walk(reader, rows, children, leaf, top, '')}"
+
+
+def tree_seodaemun(reader, rows):
+    base, failed = "/assem/search/simple/", 0
+    for year in range(2026, int(SINCE[:4]) - 1, -1):
+        listing = as_json(reader.get(f"{base}LoadingSession_Year.json?" + urlencode(
+            {"searchLsnNo": "", "searchCdYear": year, "searchMtgClssGrp": ""}), keep=f"year{year}"))
+        failed += listing is None
+        for session in listing or []:
+            docs = as_json(reader.get(f"{base}LoadingList.json?" + urlencode(
+                {"searchSsnNo": session.get("ssnNo"), "searchMtgClssGrp": "", "searchCdYear": year}), keep=f"list{year}"))
+            failed += docs is None
+            for doc in docs or []:
+                if not doc.get("minId"):
+                    continue
+                when = day(str(doc.get("mtgDate") or "")) or day(json.dumps(doc, ensure_ascii=False))
+                label = " ".join(str(doc.get(k) or "") for k in ("lsnNo", "ssnNo", "ssnTpNm", "sessNo", "mtgCerClssNm", "mtgNm"))
+                add(reader, rows, f"/assem/viewer.do?minId={doc['minId']}", label + (" [임시]" if doc.get("tmpMinYn") == "Y" else ""), when)
+    return f"TREE failed={failed}"
+
+
 def body_of(reader, row):
     page = reader.get(row["url"])
     if page is None:
@@ -136,14 +230,14 @@ def main():
     sources = {s["id"]: s for s in json.loads((ROOT / "district-council-pilot" / "sources_25.json").read_text(encoding="utf-8"))}
     source = sources[name]
     reader, rows = Reader(source, out), {}
-    for i, path in enumerate(SCRIPTS.get(name, [])):
-        reader.get(path, keep=f"script{i}")
     if name in PAGED:
         end = paged(reader, PAGED[name], rows)
     elif name in TERMS:
         end = " ".join(paged(reader, TERMS[name], rows, t=t) for t in (10, 9, 8))
     elif name in SESSIONS:
         end = sessions(reader, rows)
+    elif name in TREES:
+        end = globals()["tree_" + name](reader, rows)
     else:
         end = "NO_ADAPTER"
     index = [r for r in rows.values() if not r["meeting_date"] or r["meeting_date"] >= SINCE]
@@ -161,6 +255,8 @@ def main():
             body, turns, page = body_of(reader, row)
             if not body:
                 missing.append(row["url"])
+                if len(missing) >= 40 and done == len(missing):
+                    break  # nothing is readable here; do not keep asking
                 if page is not None and len(missing) <= 2:
                     (out / f"{name}-missing{len(missing)}.html").write_text(page.raw_html, encoding="utf-8")
                 continue
