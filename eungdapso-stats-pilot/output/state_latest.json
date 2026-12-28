@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "last_checked_kst": "2026-09-16T10:21:53+09:00",
+  "last_checked_kst": "2026-12-28T10:53:50+09:00",
   "snapshots": [
     {
       "reference_date": "2026-09-16",
@@ -197,13 +197,246 @@
         "districts": "handling_districts_not_complainant_residence",
         "tables": "independent_one_dimensional_aggregates"
       }
+    },
+    {
+      "reference_date": "2026-12-28",
+      "period_start": "2026-11-28",
+      "period_end": "2026-12-27",
+      "rolling_total": 206957,
+      "headline_today": 1671,
+      "headline_previous_day": 5690,
+      "daily": [
+        {
+          "date": "2026-11-28",
+          "count": 7153
+        },
+        {
+          "date": "2026-11-29",
+          "count": 6672
+        },
+        {
+          "date": "2026-11-30",
+          "count": 7703
+        },
+        {
+          "date": "2026-12-01",
+          "count": 7502
+        },
+        {
+          "date": "2026-12-02",
+          "count": 8040
+        },
+        {
+          "date": "2026-12-03",
+          "count": 7410
+        },
+        {
+          "date": "2026-12-04",
+          "count": 8063
+        },
+        {
+          "date": "2026-12-05",
+          "count": 5907
+        },
+        {
+          "date": "2026-12-06",
+          "count": 6379
+        },
+        {
+          "date": "2026-12-07",
+          "count": 6790
+        },
+        {
+          "date": "2026-12-08",
+          "count": 7055
+        },
+        {
+          "date": "2026-12-09",
+          "count": 7335
+        },
+        {
+          "date": "2026-12-10",
+          "count": 6835
+        },
+        {
+          "date": "2026-12-11",
+          "count": 7317
+        },
+        {
+          "date": "2026-12-12",
+          "count": 6980
+        },
+        {
+          "date": "2026-12-13",
+          "count": 6020
+        },
+        {
+          "date": "2026-12-14",
+          "count": 7240
+        },
+        {
+          "date": "2026-12-15",
+          "count": 7408
+        },
+        {
+          "date": "2026-12-16",
+          "count": 6395
+        },
+        {
+          "date": "2026-12-17",
+          "count": 7298
+        },
+        {
+          "date": "2026-12-18",
+          "count": 7298
+        },
+        {
+          "date": "2026-12-19",
+          "count": 6887
+        },
+        {
+          "date": "2026-12-20",
+          "count": 6136
+        },
+        {
+          "date": "2026-12-21",
+          "count": 7256
+        },
+        {
+          "date": "2026-12-22",
+          "count": 7436
+        },
+        {
+          "date": "2026-12-23",
+          "count": 6121
+        },
+        {
+          "date": "2026-12-24",
+          "count": 7564
+        },
+        {
+          "date": "2026-12-25",
+          "count": 5445
+        },
+        {
+          "date": "2026-12-26",
+          "count": 5622
+        },
+        {
+          "date": "2026-12-27",
+          "count": 5690
+        }
+      ],
+      "districts": {
+        "강남구": 20792,
+        "강동구": 6582,
+        "강북구": 3327,
+        "강서구": 9576,
+        "관악구": 13274,
+        "광진구": 7620,
+        "구로구": 4476,
+        "금천구": 4476,
+        "노원구": 4132,
+        "도봉구": 6264,
+        "동대문구": 6232,
+        "동작구": 3542,
+        "마포구": 12428,
+        "서대문구": 5444,
+        "서초구": 8600,
+        "성동구": 4391,
+        "성북구": 4920,
+        "송파구": 6192,
+        "양천구": 6946,
+        "영등포구": 8729,
+        "용산구": 10123,
+        "은평구": 6153,
+        "종로구": 5147,
+        "중구": 8810,
+        "중랑구": 5672
+      },
+      "channels": {
+        "홈페이지": 4812,
+        "전화": 40705,
+        "문자": 62077,
+        "모바일앱": 54601,
+        "국민신문고": 14942,
+        "기타": 29820
+      },
+      "topics": {
+        "교통": 158243,
+        "환경/안전": 26233,
+        "복지/문화/경제": 5292,
+        "주택/건설": 5837,
+        "기타": 11352
+      },
+      "agencies": {
+        "서울시": 17834,
+        "자치구": 183848,
+        "투자출연기관": 3607,
+        "기타": 1668
+      },
+      "integrity": {
+        "daily_equals_total": true,
+        "channels_equal_total": true,
+        "topics_equal_total": true,
+        "agencies_equal_total": true,
+        "districts_equal_district_agency": true,
+        "last_daily_precedes_reference": true
+      },
+      "source_url": "https://eungdapso.seoul.go.kr/gud/chart/chart_progress.do",
+      "units": {
+        "count": "complaint_submissions_not_people",
+        "districts": "handling_districts_not_complainant_residence",
+        "tables": "independent_one_dimensional_aggregates"
+      }
     }
   ],
   "last_run": {
-    "first_baseline": true,
-    "reference_date_status": "FIRST_BASELINE",
-    "reference_date": "2026-09-16",
-    "signals": [],
+    "first_baseline": false,
+    "reference_date_status": "ADVANCED",
+    "reference_date": "2026-12-28",
+    "signals": [
+      {
+        "kind": "SHARE_SHIFT_CHANNELS",
+        "observation": "접수경로 중 모바일앱 비중이 31.0%→26.4%(-4.7%p). 분모는 전체 접수.",
+        "verification_question": "실제 불편 구성의 변화인가, 분류·배정·신고 경로 변화인가? 같은 기간의 세부 원문과 집계 정의를 확인하며 서로 다른 표를 교차표처럼 결합하지 않는다.",
+        "question_status": "PRE_EDITORIAL_VERIFY",
+        "article_gate": "NOT_EVALUATED",
+        "source_url": "https://eungdapso.seoul.go.kr/gud/chart/chart_progress.do"
+      },
+      {
+        "kind": "SHARE_SHIFT_CHANNELS",
+        "observation": "접수경로 중 문자 비중이 25.8%→30.0%(+4.1%p). 분모는 전체 접수.",
+        "verification_question": "실제 불편 구성의 변화인가, 분류·배정·신고 경로 변화인가? 같은 기간의 세부 원문과 집계 정의를 확인하며 서로 다른 표를 교차표처럼 결합하지 않는다.",
+        "question_status": "PRE_EDITORIAL_VERIFY",
+        "article_gate": "NOT_EVALUATED",
+        "source_url": "https://eungdapso.seoul.go.kr/gud/chart/chart_progress.do"
+      },
+      {
+        "kind": "SHARE_SHIFT_TOPICS",
+        "observation": "분야 중 교통 비중이 66.1%→76.5%(+10.4%p). 분모는 전체 접수.",
+        "verification_question": "실제 불편 구성의 변화인가, 분류·배정·신고 경로 변화인가? 같은 기간의 세부 원문과 집계 정의를 확인하며 서로 다른 표를 교차표처럼 결합하지 않는다.",
+        "question_status": "PRE_EDITORIAL_VERIFY",
+        "article_gate": "NOT_EVALUATED",
+        "source_url": "https://eungdapso.seoul.go.kr/gud/chart/chart_progress.do"
+      },
+      {
+        "kind": "SHARE_SHIFT_TOPICS",
+        "observation": "분야 중 환경/안전 비중이 20.7%→12.7%(-8.0%p). 분모는 전체 접수.",
+        "verification_question": "실제 불편 구성의 변화인가, 분류·배정·신고 경로 변화인가? 같은 기간의 세부 원문과 집계 정의를 확인하며 서로 다른 표를 교차표처럼 결합하지 않는다.",
+        "question_status": "PRE_EDITORIAL_VERIFY",
+        "article_gate": "NOT_EVALUATED",
+        "source_url": "https://eungdapso.seoul.go.kr/gud/chart/chart_progress.do"
+      },
+      {
+        "kind": "SHARE_SHIFT_AGENCIES",
+        "observation": "처리기관 중 자치구 비중이 86.7%→88.8%(+2.1%p). 분모는 전체 접수.",
+        "verification_question": "실제 불편 구성의 변화인가, 분류·배정·신고 경로 변화인가? 같은 기간의 세부 원문과 집계 정의를 확인하며 서로 다른 표를 교차표처럼 결합하지 않는다.",
+        "question_status": "PRE_EDITORIAL_VERIFY",
+        "article_gate": "NOT_EVALUATED",
+        "source_url": "https://eungdapso.seoul.go.kr/gud/chart/chart_progress.do"
+      }
+    ],
     "coverage": "OFFICIAL_ROLLING_AGGREGATES_ONLY",
     "article_gate": "NOT_EVALUATED"
   }
