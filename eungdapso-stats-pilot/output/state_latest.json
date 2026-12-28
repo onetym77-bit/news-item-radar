@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "last_checked_kst": "2026-12-28T11:30:54+09:00",
+  "last_checked_kst": "2026-12-28T12:24:23+09:00",
   "snapshots": [
     {
       "reference_date": "2026-09-16",
@@ -203,7 +203,7 @@
       "period_start": "2026-11-28",
       "period_end": "2026-12-27",
       "rolling_total": 206957,
-      "headline_today": 1957,
+      "headline_today": 2297,
       "headline_previous_day": 5690,
       "daily": [
         {

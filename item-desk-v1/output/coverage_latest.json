@@ -6,10 +6,10 @@
  "sources": {
   "MINUTES": {
    "status": "OK",
-   "count": 40,
-   "chars_total": 1574580,
-   "chars_excerpted": 208735,
-   "note": "전문 1,574,580자 중 발췌 208,735자(13%)"
+   "count": 38,
+   "chars_total": 1823220,
+   "chars_excerpted": 203567,
+   "note": "전문 1,823,220자 중 발췌 203,567자(11%)"
   },
   "NOTICE": {
    "status": "OK",
@@ -38,13 +38,13 @@
   },
   "COMMUNITY": {
    "status": "OK",
-   "count": 376
+   "count": 6
   },
   "YOUTUBE": {
    "status": "OK",
    "count": 30
   }
  },
- "themes_in_two_sources": 19,
- "name_matches": 14
+ "themes_in_two_sources": 13,
+ "name_matches": 12
 }
