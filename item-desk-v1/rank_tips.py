@@ -23,7 +23,7 @@ from urllib.parse import urlparse
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "council-monitor-v1"))
 from verify_quotes import quote_found  # noqa: E402
 
-HARD = {"NOTICE", "DATA", "AUDIT", "COMPLAINT_STAT", "OFFICIAL"}
+HARD = {"NOTICE", "LANDUSE", "DATA", "AUDIT", "COMPLAINT_STAT", "OFFICIAL"}
 SOFT = {"MINUTES", "COMPLAINT_CASE", "NEWS"}
 LEAD_ONLY = {"COMMUNITY", "YOUTUBE"}  # 반응은 사실 확인으로 세지 않는다
 MAX_TIPS = 10

@@ -63,19 +63,13 @@ jobs:
         run: python -X utf8 item-desk-v1/collect_views.py
       - name: Put every source on one desk
         run: python -X utf8 item-desk-v1/build_desk.py --minutes desk-in/minutes_latest.jsonl.gz --out desk-out
-      - name: TEMP probe land-use notice portal
-        continue-on-error: true
-        run: |
-          curl -sS -m 25 -A "NewsItemRadarReadOnlyPilot/1.0" "https://www.eum.go.kr/web/gs/gv/gvGosiList.jsp" -o desk-out/eum.html -w '%{http_code} %{size_download}\n' > desk-out/eum.txt 2>&1 || true
-          curl -sS -m 25 "https://www.eum.go.kr/robots.txt" >> desk-out/eum.txt 2>&1 || true
-          cp item-desk-v1/output/views_latest.json desk-out/ || true
       - name: Deliver to the judging session (draft release, not a commit)
         if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
         env:
           PREFIX: ${{ github.event_name == 'pull_request' && 'desk-pr-' || 'desk-main-' }}
         run: |
           file="$RUNNER_TEMP/$PREFIX$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.zip"
-          (cd desk-out && zip -q "$file" desk.md coverage.json items.jsonl.gz minutes.jsonl.gz eum.txt eum.html views_latest.json || true)
+          (cd desk-out && zip -q "$file" desk.md coverage.json items.jsonl.gz minutes.jsonl.gz)
           bash item-desk-v1/deliver.sh "$file" "$PREFIX"
       - name: Keep derived state for the commit job
         if: ${{ github.event_name != 'pull_request' }}

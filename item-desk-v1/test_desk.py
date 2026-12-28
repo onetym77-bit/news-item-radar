@@ -85,6 +85,21 @@ class ViewTests(unittest.TestCase):
         self.assertNotIn("사적인 본문", json.dumps(items, ensure_ascii=False))
         self.assertEqual(views.community_items([({"q": "월세"}, "cafearticle", rows)], keys)[0], [])
 
+    def test_community_title_must_carry_the_topic_and_not_another_region(self):
+        rows = [{"title": "이혼하려고 하는데 도와주세요", "link": "https://a"}, {"title": "부산 월세 어떤가요", "link": "https://b"},
+                {"title": "신림 월세가 또 올랐어요", "link": "https://c"}]
+        items, _ = views.community_items([({"q": "월세", "must": ["월세"]}, "kin", rows)], [])
+        self.assertEqual([i["url"] for i in items], ["https://c"])
+
+    def test_landuse_keeps_recent_seoul_rows(self):
+        def row(seq, when, agency):
+            return (f'<tr><td class="mb">{when}</td><td class="left mb" title="{agency} 고시 제1호"> x </td><td class="left">'
+                    f"<a href='gvGosiDet.jsp?seq={seq}&pageNo=' title='t' > [변경] 정비구역 변경 고시<!-- --> </a></td>"
+                    f'<td class="left mb" title="{agency}">{agency}</td></tr>')
+        page = row(1, "2026-12-28", "서울특별시 관악구") + row(2, "2026-12-28", "경기도") + row(3, "2026-10-01", "서울특별시")
+        items = views.landuse_items(page, date(2026, 12, 28))
+        self.assertEqual([(i["id"], i["title"]) for i in items], [("LANDUSE|1", "정비구역 변경 고시")])
+
     def test_complaint_windows_must_not_overlap(self):
         def snap(ref, n):
             return {"reference_date": ref, "period_start": "s", "period_end": "e", "rolling_total": n,

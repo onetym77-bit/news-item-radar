@@ -31,7 +31,8 @@ KST = ZoneInfo("Asia/Seoul")
 TOTAL_BUDGET = 220_000   # characters of minute text put in front of the judge
 MINUTE_CAP = 14_000
 NOTICE_DAYS = 14
-SOURCE_LABELS = {"MINUTES": "구의회 회의록", "NOTICE": "서울시 고시·공고", "DATA": "원자료 교차대조",
+SOURCE_LABELS = {"MINUTES": "구의회 회의록", "NOTICE": "서울시 고시·공고", "LANDUSE": "도시계획 결정 고시",
+                 "DATA": "원자료 교차대조",
                  "AUDIT": "서울시 감사 결과", "COMPLAINT_STAT": "민원 통계", "COMPLAINT_CASE": "공개 민원사례",
                  "COMMUNITY": "커뮤니티 글 제목", "YOUTUBE": "유튜브"}
 
@@ -46,7 +47,7 @@ READOUT = ("증액 경비", "감액 경비", "증액 편성", "감액 편성", "
            "증감 없이", "세입예산", "세출예산")
 GENERIC = set("서울특별시 서울시 공고 공고문 결과 공개문 감사 감사결과 특정감사 종합감사 기관운영 실태 관리 운영 사업 지원 모집 "
               "대상 안내 변경 계획 시행 위탁 수탁 기관 선정 지정 취소 고시 열람 재공고 통합 내역 관련 추진 센터 시설 "
-              "2026년 2027년 2025년 대한 따른 위한 및 서울 행정 자치구 공단 재단 일부 개정 규칙 조례 입법예고".split())
+              "2026년 2027년 2025년 대한 따른 위한 및 서울 행정 자치구 공단 재단 일부 개정 규칙 조례 입법예고 도시관리계획 지형도면 지구단위계획 지구단위계획구역 실시계획 도시계획시설 정비구역 재개발사업 재건축사업".split())
 
 
 def read_json(path, default):
@@ -180,7 +181,7 @@ def theme_overlaps(themes, minutes, items):
                         best.append({"key": minute["key"], "district": minute["source_name"], "line": line[:260]})
             rows.append({"theme": theme["name"], "sources": dict(by_source),
                          "districts": sorted({m["source_name"] for _, m in hits}), "lines": best[:4]})
-    evidence = {"DATA", "NOTICE", "AUDIT", "COMPLAINT_STAT"}
+    evidence = {"DATA", "NOTICE", "LANDUSE", "AUDIT", "COMPLAINT_STAT"}
     rows.sort(key=lambda r: (-len(evidence & set(r["sources"])), -len(r["sources"]), -len(r["districts"])))
     return rows
 
@@ -189,7 +190,7 @@ def name_matches(items, minutes, limit=40):
     """Rare words of a notice, audit or data title that also occur in a few minutes."""
     rows = []
     for item in items:
-        if item["source"] not in {"NOTICE", "AUDIT", "COMPLAINT_CASE"}:
+        if item["source"] not in {"NOTICE", "LANDUSE", "AUDIT", "COMPLAINT_CASE"}:
             continue
         for word in sorted(set(re.findall(r"[가-힣A-Za-z0-9]{4,}", item["title"]))):
             if word in GENERIC or word.isdigit() or re.fullmatch(r"제?\d+[가-힣]?.*호", word):
@@ -225,7 +226,7 @@ def render(items, excerpts, themes, names, coverage):
     lines += [f"- `{r['word']}` {r['item']} «{r['title']}» ↔ {r['district']} {', '.join(r['minutes'])}: …{r['line']}…"
               for r in names] or ["- 없음"]
     lines += ["", "## 3. 회의록 외 자료 전체", ""]
-    for source in ("DATA", "NOTICE", "AUDIT", "COMPLAINT_STAT", "COMPLAINT_CASE", "YOUTUBE", "COMMUNITY"):
+    for source in ("DATA", "NOTICE", "LANDUSE", "AUDIT", "COMPLAINT_STAT", "COMPLAINT_CASE", "YOUTUBE", "COMMUNITY"):
         rows = [i for i in items if i["source"] == source]
         lines += [f"### {SOURCE_LABELS[source]} ({len(rows)}건)", ""]
         for item in rows:

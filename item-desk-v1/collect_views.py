@@ -3,7 +3,8 @@
 
 Citizens: Eungdapso complaint statistics and published complaint cases, plus
 community post titles from the official Naver search API and the YouTube ledger
-another workflow already keeps. Watchdog: Seoul audit result reports.
+another workflow already keeps. Watchdog: Seoul audit result reports. Also the
+decided urban-planning notices of Seoul on the national land-use portal.
 
 Each source is fetched on its own. A failure is recorded in the result and
 never hides the other sources. Community posts are leads only: titles are
@@ -36,7 +37,12 @@ AUDIT_ATTEMPTS = 3
 COMMUNITY_KINDS = {"cafearticle": "네이버 카페", "kin": "네이버 지식iN"}
 SEEN_LIMIT = 6000
 AD_TERMS = ("분양", "상담", "할인", "이벤트", "모집", "추천업체", "견적", "최저가", "무료체험", "매물", "협찬",
-            "대출", "렌탈", "공동구매", "홍보")
+            "대출", "렌탈", "공동구매", "홍보", "양도", "매매", "뉴스레터", "입주 예정", "특가", "경매")
+OTHER_REGIONS = ("부산", "대구", "인천", "광주", "대전", "울산", "세종", "제주", "경기", "강원", "충북", "충남", "충청", "전북",
+                 "전남", "전라", "경북", "경남", "경상", "수원", "용인", "고양", "성남", "부천", "안산", "안양", "남양주", "화성",
+                 "평택", "의정부", "김포", "파주", "광명", "하남", "오산", "천안", "청주", "전주", "포항", "창원", "영종도")
+LANDUSE_URL = "https://www.eum.go.kr/web/gs/gv/gvGosiList.jsp"
+LANDUSE_DAYS = 14
 CONTACT = re.compile(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|(?<!\d)0\d{1,2}[-. )]?\d{3,4}[-. ]?\d{4}(?!\d)")
 
 
@@ -103,6 +109,36 @@ def collect_audits(state):  # pragma: no cover - network
     return audit_items(records[:AUDIT_LIMIT], state["audits"])
 
 
+# --- 도시계획 결정 고시 (토지이음) -----------------------------------------
+
+LANDUSE_ROW = re.compile(
+    r'<td class="mb">\s*(20\d{2}-\d{2}-\d{2})\s*</td>\s*<td class="left mb" title="([^"]*)">.*?'
+    r"gvGosiDet\.jsp\?seq=(\d+)[^>]*>\s*(\[[^\]]+\])?\s*(.*?)<.*?<td class=\"left mb\" title=\"([^\"]*)\"", re.S)
+
+
+def landuse_items(page, today, days=LANDUSE_DAYS):
+    floor, items = (today - timedelta(days=days)).isoformat(), {}
+    for when, number, seq, kind, title, agency in LANDUSE_ROW.findall(page):
+        if not agency.startswith("서울특별시") or when < floor:
+            continue
+        items[seq] = {"id": f"LANDUSE|{seq}", "source": "LANDUSE", "title": clean(title, 220), "date": when,
+                      "url": f"https://www.eum.go.kr/web/gs/gv/gvGosiDet.jsp?seq={seq}",
+                      "text": " · ".join(filter(None, [kind.strip("[]"), clean(number), clean(agency)]))}
+    return list(items.values())
+
+
+def collect_landuse(_state):  # pragma: no cover - network
+    today = datetime.now(KST).date()
+    form = urlencode({"select2": "1100000000", "listSize": 50, "pageNo": 1,
+                      "startdt": (today - timedelta(days=LANDUSE_DAYS)).isoformat(), "enddt": today.isoformat()})
+    req = Request(LANDUSE_URL, data=form.encode(), headers={"User-Agent": "NewsItemRadarReadOnlyPilot/1.0"})
+    with urlopen(req, timeout=25) as resp:
+        page = resp.read(2_000_000).decode("cp949", errors="replace")
+    if not LANDUSE_ROW.search(page):
+        raise RuntimeError("land-use notice list parsed 0 rows")
+    return landuse_items(page, today)
+
+
 # --- 민원 ----------------------------------------------------------------
 
 def complaint_stat_items(stats_state):
@@ -159,8 +195,10 @@ def community_items(responses, seen, first_run=False):
         for row in rows:
             title = clean(row.get("title"))
             key = digest(row.get("link", "") or title)
-            if len(title) < 6 or key in seen_set or any(t in title for t in AD_TERMS):
+            if len(title) < 6 or key in seen_set or any(t in title for t in AD_TERMS + OTHER_REGIONS):
                 continue
+            if query.get("must") and not any(t in title for t in query["must"]):
+                continue  # 검색 API가 본문만 스친 글까지 돌려준다
             seen_set.add(key)
             new_keys.append(key)
             titles[title] += 1
@@ -181,7 +219,7 @@ def collect_community(state):  # pragma: no cover - network
     for query in queries:
         for kind in COMMUNITY_KINDS:
             url = f"https://openapi.naver.com/v1/search/{kind}.json?" + urlencode(
-                {"query": query["q"], "display": 15, "sort": "date"})
+                {"query": query["q"], "display": 50, "sort": "date"})
             req = Request(url, headers={"X-Naver-Client-Id": cid, "X-Naver-Client-Secret": secret})
             try:
                 with urlopen(req, timeout=15) as resp:
@@ -217,9 +255,9 @@ def collect_youtube(_state):  # pragma: no cover - file read
     return youtube_items(ledger, today)
 
 
-COLLECTORS = {"AUDIT": collect_audits, "COMPLAINT_STAT": collect_complaint_stats,
-              "COMPLAINT_CASE": collect_complaint_cases, "COMMUNITY": collect_community,
-              "YOUTUBE": collect_youtube}
+COLLECTORS = {"AUDIT": collect_audits, "LANDUSE": collect_landuse,
+              "COMPLAINT_STAT": collect_complaint_stats, "COMPLAINT_CASE": collect_complaint_cases,
+              "COMMUNITY": collect_community, "YOUTUBE": collect_youtube}
 
 
 def run(state, collectors):
