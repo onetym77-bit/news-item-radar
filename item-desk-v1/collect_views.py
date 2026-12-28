@@ -129,8 +129,8 @@ def landuse_items(page, today, days=LANDUSE_DAYS):
 
 def collect_landuse(_state):  # pragma: no cover - network
     today = datetime.now(KST).date()
-    form = urlencode({"select2": "1100000000", "listSize": 50, "pageNo": 1,
-                      "startdt": (today - timedelta(days=LANDUSE_DAYS)).isoformat(), "enddt": today.isoformat()})
+    # 날짜 조건은 목록을 지나치게 줄여, 최근 50건을 받아 날짜로 거른다.
+    form = urlencode({"select2": "1100000000", "listSize": 50, "pageNo": 1})
     req = Request(LANDUSE_URL, data=form.encode(), headers={"User-Agent": "NewsItemRadarReadOnlyPilot/1.0"})
     with urlopen(req, timeout=25) as resp:
         page = resp.read(2_000_000).decode("cp949", errors="replace")
