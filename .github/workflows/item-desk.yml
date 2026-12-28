@@ -1,0 +1,144 @@
+name: Build unified item desk
+
+on:
+  workflow_run:
+    workflows: ["Council minutes collection for judging"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "item-desk-v1/**"
+      - ".github/workflows/item-desk.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: item-desk-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # Fork pull requests get neither secrets nor a write token, so they stop at the tests.
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.event != 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Offline tests
+        run: python -X utf8 -m unittest discover -s item-desk-v1 -p 'test_*.py' -v
+      - name: Install PDF text reader
+        run: python -m pip install --disable-pip-version-check pypdf==6.18.1
+      - name: Get the newest council minutes bundle (36 hours at most)
+        shell: bash
+        run: |
+          mkdir -p desk-in
+          since="$(date -u -d '36 hours ago' +%Y-%m-%dT%H:%M:%SZ)"
+          id="$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" --jq "[.artifacts[] | select((.name|startswith(\"council-minutes-\")) and (.expired|not) and .created_at > \"$since\" and .workflow_run.head_branch == \"main\")] | sort_by(.created_at) | last | .id // empty")"
+          if [ -n "$id" ]; then
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > desk-in/minutes.zip
+            unzip -q desk-in/minutes.zip -d desk-in
+          else
+            echo "::warning::No minutes bundle from the last 36 hours; building without minutes"
+          fi
+      - name: Read complaint statistics
+        continue-on-error: true
+        run: python -X utf8 eungdapso-stats-pilot/watch.py
+      - name: Read audits, complaint cases, community titles and YouTube ledger (no model call)
+        continue-on-error: true
+        env:
+          NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
+          NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
+        run: python -X utf8 item-desk-v1/collect_views.py
+      - name: Put every source on one desk
+        run: python -X utf8 item-desk-v1/build_desk.py --minutes desk-in/minutes_latest.jsonl.gz --out desk-out
+      - name: TEMP probe land-use notice portal
+        continue-on-error: true
+        run: |
+          curl -sS -m 25 -A "NewsItemRadarReadOnlyPilot/1.0" "https://www.eum.go.kr/web/gs/gv/gvGosiList.jsp" -o desk-out/eum.html -w '%{http_code} %{size_download}\n' > desk-out/eum.txt 2>&1 || true
+          curl -sS -m 25 "https://www.eum.go.kr/robots.txt" >> desk-out/eum.txt 2>&1 || true
+          cp item-desk-v1/output/views_latest.json desk-out/ || true
+      - name: Deliver to the judging session (draft release, not a commit)
+        if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+        env:
+          PREFIX: ${{ github.event_name == 'pull_request' && 'desk-pr-' || 'desk-main-' }}
+        run: |
+          file="$RUNNER_TEMP/$PREFIX$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.zip"
+          (cd desk-out && zip -q "$file" desk.md coverage.json items.jsonl.gz minutes.jsonl.gz eum.txt eum.html views_latest.json || true)
+          bash item-desk-v1/deliver.sh "$file" "$PREFIX"
+      - name: Keep derived state for the commit job
+        if: ${{ github.event_name != 'pull_request' }}
+        run: |
+          mkdir -p desk-state
+          cp desk-out/coverage.json desk-state/coverage_latest.json
+          cp item-desk-v1/output/views_state.json desk-state/ || true
+          cp eungdapso-stats-pilot/output/state_latest.json desk-state/eungdapso_state.json
+          cp eungdapso-stats-pilot/output/questions_latest.md desk-state/eungdapso_questions.md
+      - uses: actions/upload-artifact@v7
+        if: ${{ github.event_name != 'pull_request' }}
+        with:
+          name: item-desk-state-${{ github.run_id }}
+          path: desk-state
+          if-no-files-found: error
+          retention-days: 7
+
+  persist-main:
+    needs: build
+    if: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          fetch-depth: 1
+      - uses: actions/download-artifact@v8
+        with:
+          name: item-desk-state-${{ github.run_id }}
+          path: desk-state
+      - name: Verify state and protected ledgers
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("desk-state")
+          cover = json.loads((root / "coverage_latest.json").read_text(encoding="utf-8"))
+          assert cover["schema"] == 1 and cover["model_calls"] == 0 and cover["article_gate"] == "NOT_EVALUATED"
+          stats = json.loads((root / "eungdapso_state.json").read_text(encoding="utf-8"))
+          assert stats["schema"] == 1 and 1 <= len(stats["snapshots"]) <= 40
+          assert all(stats["snapshots"][-1]["integrity"].values())
+          path = root / "views_state.json"
+          if path.is_file():
+              state = json.loads(path.read_text(encoding="utf-8"))
+              assert set(state) == {"schema", "audits", "community_seen", "community_runs"}
+              assert all(len(key) == 16 for key in state["community_seen"])
+          PY
+      - name: Persist derived files only (never minutes or community titles)
+        shell: bash
+        run: |
+          mkdir -p item-desk-v1/output
+          cp desk-state/coverage_latest.json item-desk-v1/output/
+          if [ -f desk-state/views_state.json ]; then cp desk-state/views_state.json item-desk-v1/output/; fi
+          cp desk-state/eungdapso_state.json eungdapso-stats-pilot/output/state_latest.json
+          cp desk-state/eungdapso_questions.md eungdapso-stats-pilot/output/questions_latest.md
+          git config user.name "news-item-radar-bot"
+          git config user.email "news-item-radar-bot@users.noreply.github.com"
+          git add -f item-desk-v1/output/coverage_latest.json eungdapso-stats-pilot/output/state_latest.json eungdapso-stats-pilot/output/questions_latest.md
+          if [ -f item-desk-v1/output/views_state.json ]; then git add -f item-desk-v1/output/views_state.json; fi
+          git diff --exit-code HEAD -- agent-system-v1/ITEM_LEDGER.csv agent-system-v1/QUESTION_QUALITY_AUDIT.csv
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Record unified item desk state for run $GITHUB_RUN_ID"
+          bash .github/scripts/push-with-rebase.sh main
