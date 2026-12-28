@@ -363,6 +363,8 @@ def render_digest(state, observed_at):
         f"- 이번 실행 수집: {json.dumps(last['counts'], ensure_ascii=False)} · 이번 실행 변화: {json.dumps(last['event_counts'], ensure_ascii=False)}",
         "- 이 목록은 취재 단서이며 기사 후보 판정이 아닙니다. 모델 호출 없이 규칙으로만 만듭니다.",
     ]
+    for source, error in (last.get("failures") or {}).items():
+        out.append(f"- 접속 실패: {source} ({error[:80]}). 이 출처는 직전 상태를 유지했고 변화 감지를 건너뛰었습니다.")
     if last.get("first_run"):
         out.append("- 첫 실행이라 기준선만 잡았습니다. 사라진 공고·수정 감지는 다음 실행부터 나옵니다.")
     for title, predicate, note in sections:
@@ -387,19 +389,26 @@ def main(argv=None):
     parser.add_argument("--state", type=Path, default=STATE)
     args = parser.parse_args(argv)
     observed_at = now_kst().replace(microsecond=0)
+    fetched, failures = {}, {}
     try:
         seoul = fetch_seoul()
+        fetched["SEOUL_NOTICE"] = (seoul, window_of(seoul))
+    except Exception as exc:  # this source keeps its previous records
+        failures["SEOUL_NOTICE"] = f"{type(exc).__name__}: {exc}"[:300]
+    try:
         urban, begin = fetch_urban(observed_at.date())
-    except Exception as exc:  # keep previous state untouched on any source failure
-        write_json(FAILURE, {"observed_at": observed_at.isoformat(), "error": f"{type(exc).__name__}: {exc}"[:400]})
-        print(f"source access failed; previous state kept: {exc}", file=sys.stderr)
+        safe = (date.fromisoformat(begin) + timedelta(days=7)).isoformat()
+        fetched["URBAN_READING"] = (urban, {"safe_begin": safe})
+    except Exception as exc:
+        failures["URBAN_READING"] = f"{type(exc).__name__}: {exc}"[:300]
+    if failures:
+        write_json(FAILURE, {"observed_at": observed_at.isoformat(), "errors": failures})
+        print(f"source access failed, previous records kept: {failures}", file=sys.stderr)
+    if not fetched:
         return 1
     state = load_state(args.state)
-    fetched = {
-        "SEOUL_NOTICE": (seoul, window_of(seoul)),
-        "URBAN_READING": (urban, {"safe_begin": (date.fromisoformat(begin) + timedelta(days=7)).isoformat()}),
-    }
     new_state, run_events = merge(state, fetched, observed_at)
+    new_state["last_run"]["failures"] = failures
     write_json(args.state, new_state)
     DIGEST.write_text(render_digest(new_state, observed_at), encoding="utf-8")
     print(json.dumps(new_state["last_run"], ensure_ascii=False))
