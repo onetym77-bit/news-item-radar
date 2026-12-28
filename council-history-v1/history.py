@@ -230,7 +230,11 @@ def main():
     sources = {s["id"]: s for s in json.loads((ROOT / "district-council-pilot" / "sources_25.json").read_text(encoding="utf-8"))}
     source = sources[name]
     reader, rows = Reader(source, out), {}
-    if name in PAGED:
+    if REQ.get("only", {}).get(name):  # minutes that timed out earlier: [url, date, label]
+        end = "ONLY"
+        for url, when, label in REQ["only"][name]:
+            rows[url] = {"url": url, "meeting_date": when, "label": label, "provisional": "임시" in label}
+    elif name in PAGED:
         end = paged(reader, PAGED[name], rows)
     elif name in TERMS:
         end = " ".join(paged(reader, TERMS[name], rows, t=t) for t in (10, 9, 8))
