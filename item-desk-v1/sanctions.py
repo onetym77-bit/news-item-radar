@@ -62,7 +62,7 @@ def sanction_items(rows, texts):
     for row in rows:
         text = texts.get(row["key"], "")
         items.append({"id": f"NOTICE|{row['key']}|SANCTION", "source": "SANCTION", "title": row["title"], "date": row["posted"],
-                      "url": row["url"], "text": " · ".join(filter(None, [row.get("dept"), text or "본문을 읽지 못함"]))})
+                      "url": row["url"], "text": " · ".join(filter(None, [row.get("dept"), text or "위반 내용은 첨부 파일에 있어 자동으로 읽지 못함. 링크를 열어 확인"]))})
     return items
 
 

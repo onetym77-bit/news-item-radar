@@ -116,6 +116,8 @@ class Disputes(unittest.TestCase):
     def test_needs_a_place_in_seoul_and_a_dispute(self):
         self.assertTrue(disputes.place_and_dispute("서울 영등포구 신길동 영진시장 상인 퇴거"))
         self.assertIsNone(disputes.place_and_dispute("서울 자취방 월세 브이로그"))
+        self.assertIsNone(disputes.place_and_dispute("서울 전통시장과 정비구역 철거 절차"))
+        self.assertTrue(disputes.place_and_dispute("서울 남대문시장 상인 퇴거"))
         self.assertIsNone(disputes.place_and_dispute("서울에서 세입자로 살아남기"))
         self.assertIsNone(disputes.place_and_dispute("부산 해운대 상가 철거"))
 

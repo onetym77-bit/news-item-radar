@@ -34,6 +34,7 @@ KST = ZoneInfo("Asia/Seoul")
 AUDIT_LIMIT = 20
 AUDIT_PDF_PER_RUN = 6
 AUDIT_ATTEMPTS = 3
+COMMUNITY_PER_QUERY = 8
 AUDIT_BODY_DAYS = 3  # 전문에서 찾은 대목을 며칠 동안 보여 줄지
 COMMUNITY_KINDS = {"cafearticle": "네이버 카페", "kin": "네이버 지식iN"}
 SEEN_LIMIT = 6000
@@ -220,6 +221,7 @@ def community_items(responses, seen, first_run=False):
     """responses: [(query row, kind, [api rows])]. Keeps titles only."""
     from disputes import PLACE, SEOUL
     seen_set, items, new_keys, titles = set(seen), [], [], Counter()
+    per_query = Counter()
     for query, kind, rows in responses:
         for row in rows:
             title = clean(row.get("title"))
@@ -230,6 +232,9 @@ def community_items(responses, seen, first_run=False):
                 continue  # 검색 API가 본문만 스친 글까지 돌려준다
             if not (SEOUL.search(near := f"{title} {clean(row.get('description'), 400)}") and PLACE.search(near)):
                 continue  # 장소 없는 글은 법률 상담과 홍보가 대부분이다. 본문은 여기서 보기만 하고 남기지 않는다
+            if per_query[query["q"]] >= COMMUNITY_PER_QUERY:
+                continue
+            per_query[query["q"]] += 1
             seen_set.add(key)
             new_keys.append(key)
             titles[title] += 1

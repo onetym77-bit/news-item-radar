@@ -20,7 +20,6 @@
   {"q": "서울 재건축 상가 갈등", "theme": "redevelopment", "must": ["상가", "갈등", "소송"]},
   {"q": "서울 공영주차장 폐쇄 주민", "theme": "public_land", "must": ["폐쇄", "철거", "반대"]},
   {"q": "서울 공원 점유 철거", "theme": "public_land", "must": ["점유", "철거"]},
-  {"q": "서울 통행로 막은 펜스 사유지", "theme": "public_land", "must": ["펜스", "통행", "사유지", "막아", "막은"]},
   {"q": "서울 청년안심주택 퇴거 경매", "theme": "public_housing", "must": ["안심주택"]},
   {"q": "서울 오피스텔 관리비 단전 단수", "theme": "stalled", "must": ["단전", "단수"]},
   {"q": "서울 구청 철거 통보 가게", "theme": "illegal_building", "must": ["철거"]}
