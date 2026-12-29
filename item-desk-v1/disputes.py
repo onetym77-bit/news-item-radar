@@ -24,9 +24,11 @@ RULING_QUERIES = ("서울행정법원 구청 판결", "서울 구청 패소 판�
 RULING_DAYS = 10
 DISPUTE = re.compile(r"퇴거|철거|명도|강제\s?집행|이행강제금|변상금|무단\s?점유|공사\s?중단|방치|무허가|불법\s?(?:건축|증축|점용)|상인회|세입자|이주|"
                      r"반대|갈등|소송|판결|패소|승소|폐쇄|사용\s?금지|쫓겨|내쫓|기부채납|무상\s?사용|사용\s?허가|공유재산|유치권")
+# 경매·투자 강의와 법률 상담 홍보
+PROMO = re.compile(r"경매|투자|매물|낙찰|총정리|양성화|꿀팁|상담|변호사|법무|하나요|되나요|시세|부동산사전|실전|수강|언제까지")
 COURT = re.compile(r"판결|패소|승소|법원|항소|대법|소송|선고|변상금|공유재산|무단\s?점유|기부채납|무상\s?사용|사용\s?허가|명도")
 STEM = "|".join(d[:-1] if len(d) > 2 else d for d in DISTRICTS)
-PLACE = re.compile(rf"(?<![가-힣])(?:{'|'.join(DISTRICTS)})(?![가-힣]{{2}})|서울\s?[가-힣]{{2,6}}(?:동|역|시장)(?![가-힣])|"
+PLACE = re.compile(rf"(?<![가-힣])(?:{'|'.join(DISTRICTS)})|서울\s?[가-힣]{{2,6}}(?:동|역|시장)(?![가-힣])|"
                    rf"(?<![가-힣])(?:{STEM})(?:역|시장|구청)|(?<![가-힣])[가-힣]{{2,6}}(?:시장|상가|구역)(?=[\s,.에의은는이가을를·]|$)")
 SEOUL = re.compile(r"서울|" + "|".join(d for d in DISTRICTS if d not in ("중구", "강서구")))
 
@@ -38,14 +40,14 @@ def place_and_dispute(text):
     return (places[:4], words[:5]) if SEOUL.search(text) and places and words else None
 
 
-def video_items(rows, clean, limit=25):
+def video_items(rows, clean, limit=12):
     """rows: YouTube videos.list items with the full description."""
     items = {}
     for row in rows:
         info = row["snippet"]
         title, body = clean(info["title"]), clean(info.get("description"), 3000)
         hit = place_and_dispute(f"{title} {body}")
-        if not hit or not DISPUTE.search(title + body[:300]):
+        if not hit or PROMO.search(title) or not DISPUTE.search(title + body[:300]) or not (PLACE.search(title) or PLACE.search(body[:300])):
             continue
         items[row["id"]] = {"id": f"YOUTUBE|{row['id']}", "source": "YOUTUBE", "title": title, "date": info["publishedAt"][:10],
                             "url": f"https://www.youtube.com/watch?v={row['id']}", "channel": clean(info.get("channelTitle"), 60),
@@ -110,9 +112,9 @@ def collect_rulings(today, clean, digest):  # pragma: no cover - network
     if not cid or not secret:
         raise RuntimeError("NAVER search credentials missing")
     rows, errors = [], 0
-    for query in RULING_QUERIES:
+    for query, sort in [(q, s) for q in RULING_QUERIES for s in ("date", "sim")]:
         try:
-            rows += get_json("https://openapi.naver.com/v1/search/news.json?" + urlencode({"query": query, "display": 60, "sort": "date"}),
+            rows += get_json("https://openapi.naver.com/v1/search/news.json?" + urlencode({"query": query, "display": 60, "sort": sort}),
                              {"X-Naver-Client-Id": cid, "X-Naver-Client-Secret": secret})["items"]
         except Exception:
             errors += 1

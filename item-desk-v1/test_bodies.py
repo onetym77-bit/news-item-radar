@@ -57,6 +57,14 @@ class Documents(unittest.TestCase):
         self.assertIn("위반내용 | 무단 증축", bodies.hwpx_text(raw.getvalue()))
 
 
+class Press(unittest.TestCase):
+    def test_copyright_line_and_politicians_do_not_count(self):
+        story = "주민들은 사용금지 명령이 내려진 시장에서 상인들이 여전히 영업하고 있다고 말했다. 철거 약속은 3년째 지켜지지 않고 방치됐다. "
+        self.assertTrue(bodies.press_passages(story * 2))
+        self.assertNotIn("무단", bodies.press_passages(story * 2 + "저작권자 © 신문 무단전재 및 재배포 금지")[0][1])
+        self.assertEqual(bodies.press_passages(story * 2 + "당협위원장은 공천 과정에서 혐의없음 처분을 받았다."), [])
+
+
 class Audits(unittest.TestCase):
     def test_finding_with_people_beats_procedure(self):
         text = ("위원회는 규정 제3조에 따라 구성한다. " * 8

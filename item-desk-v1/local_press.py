@@ -109,7 +109,7 @@ def collect_press(state, clean, digest):  # pragma: no cover - network
     found_in = sum(bool(i.get("passages")) for i in items)
     items = items[:LIMIT]
     note = f"RSS {read}개 신문, RSS가 없어 못 읽는 신문 {sum(not p.get('feed') for p in papers)}개 · 본문 {report['read']}건 읽어 {found_in}건에서 대목 찾음"
-    for label, names in (("robots로 본문 못 읽음", report["blocked"]), ("본문 접속 실패", report["failed"]), ("본문 위치 못 찾음", report["unparsed"])):
+    for label, names in (("본문 안 읽음", report["blocked"]), ("본문 접속 실패", report["failed"]), ("본문 위치 못 찾음", report["unparsed"])):
         if names:
             note += f" · {label}: {', '.join(sorted(names))}"
     return items, note + (f" · 실패: {', '.join(failed[:6])}" if failed else "")

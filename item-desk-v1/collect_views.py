@@ -217,6 +217,7 @@ def collect_complaint_cases(_state):  # pragma: no cover - network
 
 def community_items(responses, seen, first_run=False):
     """responses: [(query row, kind, [api rows])]. Keeps titles only."""
+    from disputes import PLACE, SEOUL
     seen_set, items, new_keys, titles = set(seen), [], [], Counter()
     for query, kind, rows in responses:
         for row in rows:
@@ -226,6 +227,8 @@ def community_items(responses, seen, first_run=False):
                 continue
             if query.get("must") and not any(t in title for t in query["must"]):
                 continue  # 검색 API가 본문만 스친 글까지 돌려준다
+            if kind == "kin" and not (SEOUL.search(near := f"{title} {clean(row.get('description'), 400)}") and PLACE.search(near)):
+                continue  # 지식iN은 장소 없는 법률 상담이 대부분이다. 본문은 여기서 보기만 하고 남기지 않는다
             seen_set.add(key)
             new_keys.append(key)
             titles[title] += 1
@@ -261,13 +264,13 @@ def collect_community(state):  # pragma: no cover - network
     return items
 
 
-def youtube_items(ledger, today, days=14, limit=15):
+def youtube_items(ledger, today, days=14, limit=5):
     """Ledger videos that name a place in Seoul and a dispute; daily-life vlogs are left out."""
     from disputes import DISPUTE
     rows = []
     for row in ledger:
         published = (row.get("published_at") or "")[:10]
-        if not row.get("seoul_place_terms") or not DISPUTE.search(f"{row.get('title')} {row.get('description')}") or published < (today - timedelta(days=days)).isoformat():
+        if not row.get("seoul_place_terms") or not DISPUTE.search(row.get("title") or "") or published < (today - timedelta(days=days)).isoformat():
             continue
         rows.append(row)
     rows.sort(key=lambda r: -(r.get("views") or 0))

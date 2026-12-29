@@ -27,6 +27,11 @@ READERS = (AGENT, "ClaudeBot", "Claude-User", "Claude-Web", "anthropic-ai", "GPT
 CONTACT = re.compile(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|(?<!\d)0\d{1,2}[-. )]{0,2}\d{3,4}[-. ]?\d{4}(?!\d)")
 PDF_PAGES = 250
 PASSAGE = 420
+UNREADABLE = {}
+# 기사 끝의 "무단전재 금지"가 무단점유 같은 낱말로 잘못 걸리지 않게 잘라 낸다.
+TAIL = re.compile(r"저작권자|무단\s?전재|재배포\s?금지|다른\s?기사\s?보기|기사제보|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}")
+# 정치인 동정과 수상 소감은 '계속', '주민'이 많아 점수가 높게 나온다.
+POLITICS = re.compile(r"당협위원장|공천|의정활동|선거|달인|수상|표창|혐의없음|신년사")
 
 
 # --- 읽어도 되는가 ----------------------------------------------------------
@@ -34,12 +39,19 @@ PASSAGE = 420
 @lru_cache(maxsize=None)
 def robots_text(root):  # pragma: no cover - network
     """robots.txt of one site; "" when it has none, None when it cannot be read."""
-    try:
-        with urlopen(Request(root + "/robots.txt", headers=HEADERS), timeout=10) as resp:
-            text = resp.read(200_000).decode("utf-8", errors="replace")
-    except HTTPError as exc:
-        return "" if exc.code in (404, 410) else None
-    except Exception:
+    for wait in (0, 3):
+        time.sleep(wait)
+        try:
+            with urlopen(Request(root + "/robots.txt", headers=HEADERS), timeout=15) as resp:
+                text = resp.read(200_000).decode("utf-8", errors="replace")
+            break
+        except HTTPError as exc:
+            if exc.code in (404, 410):
+                return ""
+            UNREADABLE[root] = str(exc.code)
+        except Exception as exc:
+            UNREADABLE[root] = type(getattr(exc, "reason", exc)).__name__
+    else:
         return None
     return "" if text.lstrip()[:1] == "<" else text  # 없는 주소에 안내 화면을 돌려주는 곳
 
@@ -50,6 +62,12 @@ def permitted(robots, url):
     parser = RobotFileParser()
     parser.parse(robots.lstrip("\ufeff").splitlines())
     return all(parser.can_fetch(reader, url) for reader in READERS)
+
+
+def why_not(url):
+    """막혔다는 말과 확인하지 못했다는 말을 구별해 적는다."""
+    code = UNREADABLE.get("https://" + urlparse(url).netloc)
+    return f"robots 확인 실패 {code}" if code else "robots로 막힘"
 
 
 def allowed(url):  # pragma: no cover - network
@@ -209,6 +227,10 @@ def centre(text, pattern, size=PASSAGE):
 
 def press_passages(text, limit=1):
     """The same search the council minutes get."""
+    tail = TAIL.search(text, min(len(text), 200))
+    text = text[:tail.start()] if tail else text
+    if len(POLITICS.findall(text)) >= 2:
+        return []
     rows = story_passages([{"body": text, "key": "", "source_name": "", "meeting_date": ""}])
     return [(r["score"], r["text"][:PASSAGE]) for r in rows[:limit]]
 
@@ -224,7 +246,7 @@ def read_articles(items, per_host=15, pause=1.0):  # pragma: no cover - network
         for item in rows[:per_host]:
             url = re.sub(r"^http://", "https://", item["url"])
             if not allowed(url):
-                report["blocked"].add(item["channel"])
+                report["blocked"].add(f"{item['channel']}({why_not(url)})")
                 return
             try:
                 body = article_text(decode(*fetch(url)))

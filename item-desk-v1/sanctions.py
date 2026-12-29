@@ -67,12 +67,12 @@ def sanction_items(rows, texts):
 
 
 def collect_sanctions(state, today):  # pragma: no cover - network
-    from bodies import allowed, decode, fetch, hwpx_text, mask_names, page_text, pdf_text
+    from bodies import allowed, decode, fetch, hwpx_text, mask_names, page_text, pdf_text, why_not
     rows, texts, blocked, failed = sanction_rows(state, today), {}, set(), 0
     for row in rows:
         try:
             if not allowed(row["url"]):
-                blocked.add("www.seoul.go.kr")
+                blocked.add(f"www.seoul.go.kr({why_not(row['url'])})")
                 continue
             page = decode(*fetch(row["url"]))
             text = essence(page_text(notice_body(page)), mask_names)
@@ -80,7 +80,7 @@ def collect_sanctions(state, today):  # pragma: no cover - network
                 if text:
                     break
                 if not allowed(url):
-                    blocked.add("seoulboard.seoul.go.kr")
+                    blocked.add(f"seoulboard.seoul.go.kr({why_not(url)})")
                     break
                 raw = fetch(url, limit=10_000_000, timeout=25)[0]
                 text = essence((pdf_text if name.lower().endswith(".pdf") else hwpx_text)(raw), mask_names)
@@ -89,5 +89,5 @@ def collect_sanctions(state, today):  # pragma: no cover - network
             failed += 1
     note = f"최근 {DAYS}일, 본문 확인 {sum(map(bool, texts.values()))}건"
     if blocked:
-        note += " · robots로 막힘: " + ", ".join(sorted(blocked))
+        note += " · 안 읽음: " + ", ".join(sorted(blocked))
     return sanction_items(rows, texts), note + (f" · 실패 {failed}건" if failed else "")
