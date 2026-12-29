@@ -34,6 +34,7 @@ KST = ZoneInfo("Asia/Seoul")
 AUDIT_LIMIT = 20
 AUDIT_PDF_PER_RUN = 6
 AUDIT_ATTEMPTS = 3
+AUDIT_BODY_DAYS = 3  # 전문에서 찾은 대목을 며칠 동안 보여 줄지
 COMMUNITY_KINDS = {"cafearticle": "네이버 카페", "kin": "네이버 지식iN"}
 SEEN_LIMIT = 6000
 AD_TERMS = ("분양", "상담", "할인", "이벤트", "모집", "추천업체", "견적", "최저가", "무료체험", "매물", "협찬",
@@ -61,14 +62,28 @@ def empty_state():
 
 # --- 감사 결과 -----------------------------------------------------------
 
-def audit_items(records, known):
+def audit_turns(records, known, today):
+    """Reports to open now: unread bodies first, then those read within the last days."""
+    fresh, again = [], []
+    for rec in records:
+        saved = known.get(rec["source_record_id"], {})
+        if not saved.get("body_read"):
+            if saved.get("body_tries", 0) < AUDIT_ATTEMPTS:
+                fresh.append(rec)
+        elif (today - date.fromisoformat(saved["body_read"])).days < AUDIT_BODY_DAYS:
+            again.append(rec)
+    return (fresh + again)[:AUDIT_PDF_PER_RUN]
+
+
+def audit_items(records, known, passages=None):
     items = []
     for rec in records:
         saved = known.get(rec["source_record_id"], {})
         findings = saved.get("findings", [])
         items.append({"id": f"AUDIT|{rec['source_record_id']}", "source": "AUDIT", "title": rec["title"],
                       "date": rec["published_at"], "url": rec["detail_url"].split("?")[0],
-                      "text": " / ".join(findings), "detail_status": saved.get("status", "NOT_READ")})
+                      "text": " / ".join(findings), "detail_status": saved.get("status", "NOT_READ"),
+                      "passages": (passages or {}).get(rec["source_record_id"], [])})
     return items
 
 
@@ -85,12 +100,11 @@ def collect_audits(state):  # pragma: no cover - network
     records, _ = parse_audit(page, url, datetime.now(KST).isoformat(timespec="seconds"))
     if not records:
         raise RuntimeError("audit list parsed 0 rows")
-    known, opened = state["audits"], 0
-    for rec in records[:AUDIT_LIMIT]:
+    from bodies import audit_passages, pdf_text
+    known, passages, unread = state["audits"], {}, 0
+    today = datetime.now(KST).date()
+    for rec in audit_turns(records[:AUDIT_LIMIT], known, today):
         saved = known.get(rec["source_record_id"], {"attempts": 0})
-        if saved.get("status") == "READ" or saved["attempts"] >= AUDIT_ATTEMPTS or opened >= AUDIT_PDF_PER_RUN:
-            continue
-        opened += 1
         findings, outcome = [], "DETAIL_FAILED"
         _, detail, _ = fetch_html(rec["detail_url"])
         pdf_url = find_pdf_attachment(detail, rec["detail_url"]) if detail else None
@@ -98,15 +112,28 @@ def collect_audits(state):  # pragma: no cover - network
             outcome = "NO_PDF"
         elif pdf_url:
             _, raw, _ = fetch_pdf(pdf_url)
+            if raw:
+                try:
+                    passages[rec["source_record_id"]] = [clean(p, 440) for p in audit_passages(pdf_text(raw))]
+                except Exception:  # 표지만 읽히는 보고서도 있다
+                    unread += 1
             text = extract_pdf_text(raw)[1] if raw else None
             window = summary_window(text)[0] if text else ""
             findings = [clean(f, 120) for f in ranked_finding_titles(issue_evidence_text(window), limit=12)]
             outcome = "READ" if findings else "NO_FINDING_TABLE"
-        known[rec["source_record_id"]] = {"status": outcome, "attempts": saved["attempts"] + 1,
-                                          "findings": findings}
+        if saved.get("status") == "READ" and not findings:
+            outcome, findings = "READ", saved["findings"]
+        got = rec["source_record_id"] in passages
+        known[rec["source_record_id"]] = {
+            "status": outcome, "attempts": saved["attempts"] + 1, "findings": findings,
+            "body_tries": saved.get("body_tries", 0) + (not got),
+            "body_read": saved.get("body_read") or (today.isoformat() if got else None)}
     listed = {rec["source_record_id"] for rec in records}
     state["audits"] = {k: v for k, v in known.items() if k in listed}
-    return audit_items(records[:AUDIT_LIMIT], state["audits"])
+    waiting = sum(not v.get("body_read") for v in state["audits"].values()) + sum(
+        r["source_record_id"] not in state["audits"] for r in records[:AUDIT_LIMIT])
+    note = f"이번에 전문 {len(passages)}건 검색, 아직 전문을 못 본 보고서 {waiting}건" + (f" · 실패 {unread}건" if unread else "")
+    return audit_items(records[:AUDIT_LIMIT], state["audits"], passages), note
 
 
 # --- 도시계획 결정 고시 (토지이음) -----------------------------------------
@@ -234,11 +261,13 @@ def collect_community(state):  # pragma: no cover - network
     return items
 
 
-def youtube_items(ledger, today, days=14, limit=40):
+def youtube_items(ledger, today, days=14, limit=15):
+    """Ledger videos that name a place in Seoul and a dispute; daily-life vlogs are left out."""
+    from disputes import DISPUTE
     rows = []
     for row in ledger:
         published = (row.get("published_at") or "")[:10]
-        if not row.get("seoul_place_terms") or published < (today - timedelta(days=days)).isoformat():
+        if not row.get("seoul_place_terms") or not DISPUTE.search(f"{row.get('title')} {row.get('description')}") or published < (today - timedelta(days=days)).isoformat():
             continue
         rows.append(row)
     rows.sort(key=lambda r: -(r.get("views") or 0))
@@ -252,7 +281,25 @@ def collect_youtube(_state):  # pragma: no cover - file read
     today = datetime.now(KST).date()
     if max(r["observed_last"][:10] for r in ledger) < (today - timedelta(days=3)).isoformat():
         raise RuntimeError("YouTube ledger has not been updated for 3 days")
-    return youtube_items(ledger, today)
+    kept = youtube_items(ledger, today)
+    from disputes import collect_videos
+    try:
+        found, note = collect_videos(clean)
+    except RuntimeError as exc:
+        found, note = [], clean(str(exc), 120)
+    ids = {i["id"] for i in found}
+    return found + [i for i in kept if i["id"] not in ids], note
+
+
+def collect_sanction_notices(_state):  # pragma: no cover - network
+    from sanctions import collect_sanctions
+    notice = json.loads((ROOT / "notice-watch-pilot" / "output" / "state_latest.json").read_text("utf-8"))
+    return collect_sanctions(notice, datetime.now(KST).date())
+
+
+def collect_ruling_reports(_state):  # pragma: no cover - network
+    from disputes import collect_rulings
+    return collect_rulings(datetime.now(KST).date(), clean, digest)
 
 
 def collect_local_press(state):  # pragma: no cover - network
@@ -273,7 +320,7 @@ def collect_stores(_state):  # pragma: no cover - reads the file its own step ju
     return store_items(state), f"{state['quarter'][:4]}년 {int(state['quarter'][5:7])}월 기준, 분기마다 갱신"
 
 
-COLLECTORS = {"POPULATION": collect_population, "STORE": collect_stores, "AUDIT": collect_audits, "LANDUSE": collect_landuse,
+COLLECTORS = {"POPULATION": collect_population, "STORE": collect_stores, "AUDIT": collect_audits, "SANCTION": collect_sanction_notices, "RULING": collect_ruling_reports, "LANDUSE": collect_landuse,
               "COMPLAINT_STAT": collect_complaint_stats, "COMPLAINT_CASE": collect_complaint_cases,
               "PRESS": collect_local_press, "COMMUNITY": collect_community, "YOUTUBE": collect_youtube}
 

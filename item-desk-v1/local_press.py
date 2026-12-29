@@ -1,4 +1,4 @@
-"""Seoul local newspapers: headline and link only (no model call).
+"""Seoul local newspapers: headline, link and, where robots.txt allows, one telling passage (no model call).
 
 Public RSS feeds only. The Naver news search returned none of the papers without
 a feed (2026-12-28), so those are listed as not read. Hand-out headlines (awards,
@@ -82,7 +82,7 @@ def press_items(found, seen, today, clean, digest, days=DAYS):
                       "url": row["link"], "text": area or "", "channel": paper["name"],
                       "change_words": sum(word in title for word in CHANGE)})
     items.sort(key=lambda i: (min(i["change_words"], 2), i["date"]), reverse=True)
-    return items[:LIMIT], keys
+    return items, keys
 
 
 def collect_press(state, clean, digest):  # pragma: no cover - network
@@ -102,5 +102,14 @@ def collect_press(state, clean, digest):  # pragma: no cover - network
         raise RuntimeError("no local paper could be read: " + ", ".join(failed[:5]))
     items, keys = press_items(found, state.get("press_seen", []), datetime.now(KST).date(), clean, digest)
     state["press_seen"] = (state.get("press_seen", []) + keys)[-SEEN_LIMIT:]
-    note = f"RSS {read}개 신문, RSS가 없어 못 읽는 신문 {sum(not p.get('feed') for p in papers)}개"
+    from bodies import read_articles
+    report = read_articles(items)
+    # 본문에서 '안 된다고 했는데 계속되는 곳'이 나온 기사를 앞에 둔다
+    items.sort(key=lambda i: i.get("story_score", 0), reverse=True)
+    found_in = sum(bool(i.get("passages")) for i in items)
+    items = items[:LIMIT]
+    note = f"RSS {read}개 신문, RSS가 없어 못 읽는 신문 {sum(not p.get('feed') for p in papers)}개 · 본문 {report['read']}건 읽어 {found_in}건에서 대목 찾음"
+    for label, names in (("robots로 본문 못 읽음", report["blocked"]), ("본문 접속 실패", report["failed"]), ("본문 위치 못 찾음", report["unparsed"])):
+        if names:
+            note += f" · {label}: {', '.join(sorted(names))}"
     return items, note + (f" · 실패: {', '.join(failed[:6])}" if failed else "")

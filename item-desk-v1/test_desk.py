@@ -115,7 +115,7 @@ class ViewTests(unittest.TestCase):
         self.assertIn("중구 +4", far[0]["text"])
 
     def test_youtube_needs_seoul_and_recent(self):
-        row = {"id": "1", "title": "t", "url": "u", "published_at": "2026-12-27T00:00:00Z", "views": 3,
+        row = {"id": "1", "title": "시장 상인 퇴거", "url": "u", "published_at": "2026-12-27T00:00:00Z", "views": 3,
                "seoul_place_terms": ["서울"]}
         ledger = [row, {**row, "id": "2", "seoul_place_terms": []}, {**row, "id": "3", "published_at": "2026-11-01T0"}]
         self.assertEqual([i["id"] for i in views.youtube_items(ledger, date(2026, 12, 28))], ["YOUTUBE|1"])
