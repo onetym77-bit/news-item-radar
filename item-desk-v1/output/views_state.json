@@ -1,7 +1,9 @@
 {
  "audits": {
   "580648": {
-   "attempts": 1,
+   "attempts": 2,
+   "body_read": "2026-12-29",
+   "body_tries": 0,
    "findings": [
     "치료 고위험군 아동 의료·심리치료 체계 개선 필요 - 통보(2) 관리",
     "계약 건설업 무등록 업체와의 공사계약 부적정 - 주의 · 관리 통보(2)",
@@ -18,7 +20,9 @@
    "status": "READ"
   },
   "580883": {
-   "attempts": 1,
+   "attempts": 2,
+   "body_read": "2026-12-29",
+   "body_tries": 0,
    "findings": [
     "변경계약을 통한 사실상의 수의계약 체결 서울물재생시설공단 주의 市 물순환안전국 주의",
     "특정제품 선정심사위원회 운영 부적정 서울물재생시설공단 주의 (기관경고) 슬러지건조시설 및 대기오염방지시설 시정",
@@ -33,12 +37,16 @@
    "status": "READ"
   },
   "581579": {
-   "attempts": 3,
+   "attempts": 4,
+   "body_read": "2026-12-29",
+   "body_tries": 0,
    "findings": [],
    "status": "NO_FINDING_TABLE"
   },
   "581583": {
-   "attempts": 3,
+   "attempts": 4,
+   "body_read": "2026-12-29",
+   "body_tries": 0,
    "findings": [],
    "status": "NO_FINDING_TABLE"
   },
@@ -101,7 +109,7 @@
    "status": "READ"
   },
   "582578": {
-   "attempts": 2,
+   "attempts": 3,
    "body_read": "2026-12-29",
    "body_tries": 0,
    "findings": [
@@ -119,14 +127,14 @@
    "status": "READ"
   },
   "582582": {
-   "attempts": 4,
+   "attempts": 5,
    "body_read": "2026-12-29",
    "body_tries": 0,
    "findings": [],
    "status": "NO_FINDING_TABLE"
   }
  },
- "community_runs": 5,
+ "community_runs": 6,
  "community_seen": [
   "67d6677e82ae9081",
   "16d5c208d17284e7",
@@ -595,7 +603,8 @@
   "a0ffda49f54acb43",
   "bf89d2b6878cb3cd",
   "84d29272f1a8393e",
-  "8146955d3af47c08"
+  "8146955d3af47c08",
+  "14d1edff4a99d79c"
  ],
  "press_seen": [
   "98e9fb76fc258685",
@@ -924,7 +933,8 @@
   "6091d1d6629cef8e",
   "2dd87d1a18fe4be6",
   "250363f2e1599520",
-  "4d83f256f613694e"
+  "4d83f256f613694e",
+  "711bb4232f955efa"
  ],
  "schema": 1
 }

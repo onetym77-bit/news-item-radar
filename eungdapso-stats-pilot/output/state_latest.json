@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "last_checked_kst": "2026-12-28T14:54:10+09:00",
+  "last_checked_kst": "2026-12-29T13:21:44+09:00",
   "snapshots": [
     {
       "reference_date": "2026-09-16",
@@ -389,12 +389,204 @@
         "districts": "handling_districts_not_complainant_residence",
         "tables": "independent_one_dimensional_aggregates"
       }
+    },
+    {
+      "reference_date": "2026-12-29",
+      "period_start": "2026-11-29",
+      "period_end": "2026-12-28",
+      "rolling_total": 206529,
+      "headline_today": 2544,
+      "headline_previous_day": 6725,
+      "daily": [
+        {
+          "date": "2026-11-29",
+          "count": 6672
+        },
+        {
+          "date": "2026-11-30",
+          "count": 7703
+        },
+        {
+          "date": "2026-12-01",
+          "count": 7502
+        },
+        {
+          "date": "2026-12-02",
+          "count": 8040
+        },
+        {
+          "date": "2026-12-03",
+          "count": 7410
+        },
+        {
+          "date": "2026-12-04",
+          "count": 8063
+        },
+        {
+          "date": "2026-12-05",
+          "count": 5907
+        },
+        {
+          "date": "2026-12-06",
+          "count": 6379
+        },
+        {
+          "date": "2026-12-07",
+          "count": 6790
+        },
+        {
+          "date": "2026-12-08",
+          "count": 7055
+        },
+        {
+          "date": "2026-12-09",
+          "count": 7335
+        },
+        {
+          "date": "2026-12-10",
+          "count": 6835
+        },
+        {
+          "date": "2026-12-11",
+          "count": 7317
+        },
+        {
+          "date": "2026-12-12",
+          "count": 6980
+        },
+        {
+          "date": "2026-12-13",
+          "count": 6020
+        },
+        {
+          "date": "2026-12-14",
+          "count": 7240
+        },
+        {
+          "date": "2026-12-15",
+          "count": 7408
+        },
+        {
+          "date": "2026-12-16",
+          "count": 6395
+        },
+        {
+          "date": "2026-12-17",
+          "count": 7298
+        },
+        {
+          "date": "2026-12-18",
+          "count": 7298
+        },
+        {
+          "date": "2026-12-19",
+          "count": 6887
+        },
+        {
+          "date": "2026-12-20",
+          "count": 6136
+        },
+        {
+          "date": "2026-12-21",
+          "count": 7256
+        },
+        {
+          "date": "2026-12-22",
+          "count": 7436
+        },
+        {
+          "date": "2026-12-23",
+          "count": 6121
+        },
+        {
+          "date": "2026-12-24",
+          "count": 7564
+        },
+        {
+          "date": "2026-12-25",
+          "count": 5445
+        },
+        {
+          "date": "2026-12-26",
+          "count": 5622
+        },
+        {
+          "date": "2026-12-27",
+          "count": 5690
+        },
+        {
+          "date": "2026-12-28",
+          "count": 6725
+        }
+      ],
+      "districts": {
+        "강남구": 20898,
+        "강동구": 6539,
+        "강북구": 3343,
+        "강서구": 9476,
+        "관악구": 13246,
+        "광진구": 7550,
+        "구로구": 4497,
+        "금천구": 4426,
+        "노원구": 4115,
+        "도봉구": 6278,
+        "동대문구": 6100,
+        "동작구": 3531,
+        "마포구": 12375,
+        "서대문구": 5411,
+        "서초구": 8563,
+        "성동구": 4350,
+        "성북구": 4963,
+        "송파구": 6222,
+        "양천구": 6867,
+        "영등포구": 8817,
+        "용산구": 10120,
+        "은평구": 6116,
+        "종로구": 5057,
+        "중구": 8854,
+        "중랑구": 5653
+      },
+      "channels": {
+        "홈페이지": 4967,
+        "전화": 40693,
+        "문자": 61763,
+        "모바일앱": 54142,
+        "국민신문고": 15305,
+        "기타": 29659
+      },
+      "topics": {
+        "교통": 157741,
+        "환경/안전": 26769,
+        "복지/문화/경제": 5576,
+        "주택/건설": 5964,
+        "기타": 10479
+      },
+      "agencies": {
+        "서울시": 18887,
+        "자치구": 183367,
+        "투자출연기관": 3707,
+        "기타": 568
+      },
+      "integrity": {
+        "daily_equals_total": true,
+        "channels_equal_total": true,
+        "topics_equal_total": true,
+        "agencies_equal_total": true,
+        "districts_equal_district_agency": true,
+        "last_daily_precedes_reference": true
+      },
+      "source_url": "https://eungdapso.seoul.go.kr/gud/chart/chart_progress.do",
+      "units": {
+        "count": "complaint_submissions_not_people",
+        "districts": "handling_districts_not_complainant_residence",
+        "tables": "independent_one_dimensional_aggregates"
+      }
     }
   ],
   "last_run": {
     "first_baseline": false,
-    "reference_date_status": "UNCHANGED",
-    "reference_date": "2026-12-28",
+    "reference_date_status": "ADVANCED",
+    "reference_date": "2026-12-29",
     "signals": [],
     "coverage": "OFFICIAL_ROLLING_AGGREGATES_ONLY",
     "article_gate": "NOT_EVALUATED"

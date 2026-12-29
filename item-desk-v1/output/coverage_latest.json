@@ -5,11 +5,11 @@
  "article_gate": "NOT_EVALUATED",
  "sources": {
   "MINUTES": {
-   "status": "NONE",
-   "count": 0,
-   "chars_total": 0,
-   "chars_excerpted": 0,
-   "note": "새 회의록 없음"
+   "status": "OK",
+   "count": 38,
+   "chars_total": 2076320,
+   "chars_excerpted": 216143,
+   "note": "전문 2,076,320자 중 발췌 216,143자(10%)"
   },
   "NOTICE": {
    "status": "OK",
@@ -38,13 +38,13 @@
   },
   "PRESS": {
    "status": "OK",
-   "count": 60,
-   "note": "RSS 12개 신문, RSS가 없어 못 읽는 신문 14개 · 본문 29건 읽어 2건에서 대목 찾음 · 본문 안 읽음: 시정일보(robots로 막힘), 중랑신문(robots로 막힘)"
+   "count": 1,
+   "note": "RSS 12개 신문, RSS가 없어 못 읽는 신문 14개 · 본문 0건 읽어 0건에서 대목 찾음 · 본문 안 읽음: 중랑신문(robots로 막힘)"
   },
   "AUDIT": {
    "status": "OK",
    "count": 10,
-   "note": "이번에 전문 6건 검색, 아직 전문을 못 본 보고서 4건"
+   "note": "이번에 전문 6건 검색, 아직 전문을 못 본 보고서 0건"
   },
   "SANCTION": {
    "status": "OK",
@@ -61,23 +61,21 @@
    "count": 1
   },
   "COMPLAINT_CASE": {
-   "status": "FAILED",
-   "count": 0,
-   "error": "URLError:",
-   "note": "URLError:"
+   "status": "OK",
+   "count": 10
   },
   "COMMUNITY": {
    "status": "OK",
-   "count": 15
+   "count": 1
   },
   "YOUTUBE": {
    "status": "OK",
    "count": 13,
-   "note": "분쟁 검색 영상 166개 중 서울의 장소와 다툼이 함께 나온 12개"
+   "note": "분쟁 검색 영상 122개 중 서울의 장소와 다툼이 함께 나온 12개 · 실패 4회"
   }
  },
- "themes_in_two_sources": 7,
- "name_matches": 0,
- "story_passages": 0,
- "body_passages": 17
+ "themes_in_two_sources": 14,
+ "name_matches": 10,
+ "story_passages": 17,
+ "body_passages": 15
 }
