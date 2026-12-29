@@ -20,6 +20,8 @@ concurrency:
 
 jobs:
   test:
+    # A late duplicate watch cancels itself and must not start a second bundle. A failed one still goes on, so the desk gets its other sources.
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion != 'cancelled' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
