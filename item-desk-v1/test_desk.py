@@ -81,7 +81,7 @@ class ViewTests(unittest.TestCase):
         self.assertEqual((report["A"]["status"], report["B"]["status"]), ("FAILED", "OK"))
 
     def test_community_keeps_titles_only_and_drops_ads_repeats_and_contacts(self):
-        rows = [{"title": "<b>월세</b> 너무 올랐어요 010-1234-5678", "link": "https://a", "description": "사적인 본문"},
+        rows = [{"title": "<b>월세</b> 너무 올랐어요 010-1234-5678", "link": "https://a", "description": "서울 관악구 사적인 본문"},
                 {"title": "서울 원룸 분양 상담", "link": "https://b"},
                 {"title": "월세 너무 올랐어요 010-1234-5678", "link": "https://c"}]
         items, keys = views.community_items([({"q": "월세", "theme": "rent"}, "cafearticle", rows)], [])
@@ -92,9 +92,15 @@ class ViewTests(unittest.TestCase):
 
     def test_community_title_must_carry_the_topic_and_not_another_region(self):
         rows = [{"title": "이혼하려고 하는데 도와주세요", "link": "https://a"}, {"title": "부산 월세 어떤가요", "link": "https://b"},
-                {"title": "신림 월세가 또 올랐어요", "link": "https://c"}]
-        items, _ = views.community_items([({"q": "월세", "must": ["월세"]}, "kin", rows)], [])
+                {"title": "신림 월세가 또 올랐어요", "description": "서울 관악구", "link": "https://c"}]
+        items, _ = views.community_items([({"q": "월세", "must": ["월세"]}, "cafearticle", rows)], [])
         self.assertEqual([i["url"] for i in items], ["https://c"])
+
+    def test_question_board_needs_a_named_place(self):
+        rows = [{"title": "명도소송 절차 알려주세요", "description": "상가 임차인입니다", "link": "https://a"},
+                {"title": "명도 통보를 받았어요", "description": "서울 광진구 화양동 가게입니다", "link": "https://b"}]
+        items, _ = views.community_items([({"q": "명도", "must": ["명도"]}, "kin", rows)], [])
+        self.assertEqual([(i["url"], i["text"]) for i in items], [("https://b", "")])
 
     def test_landuse_keeps_recent_seoul_rows(self):
         def row(seq, when, agency):
@@ -115,7 +121,7 @@ class ViewTests(unittest.TestCase):
         self.assertIn("중구 +4", far[0]["text"])
 
     def test_youtube_needs_seoul_and_recent(self):
-        row = {"id": "1", "title": "t", "url": "u", "published_at": "2026-12-27T00:00:00Z", "views": 3,
+        row = {"id": "1", "title": "시장 상인 퇴거", "url": "u", "published_at": "2026-12-27T00:00:00Z", "views": 3,
                "seoul_place_terms": ["서울"]}
         ledger = [row, {**row, "id": "2", "seoul_place_terms": []}, {**row, "id": "3", "published_at": "2026-11-01T0"}]
         self.assertEqual([i["id"] for i in views.youtube_items(ledger, date(2026, 12, 28))], ["YOUTUBE|1"])

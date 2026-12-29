@@ -33,8 +33,9 @@ from urllib.parse import urlparse
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "council-monitor-v1"))
 from verify_quotes import quote_found  # noqa: E402
 
-HARD = {"NOTICE", "LANDUSE", "DATA", "POPULATION", "STORE", "AUDIT", "COMPLAINT_STAT", "OFFICIAL"}
-SOFT = {"MINUTES", "COMPLAINT_CASE", "NEWS", "PRESS"}
+HARD = {"NOTICE", "SANCTION", "LANDUSE", "DATA", "POPULATION", "STORE", "AUDIT", "COMPLAINT_STAT", "OFFICIAL"}
+SOFT = {"MINUTES", "COMPLAINT_CASE", "NEWS", "PRESS", "RULING"}
+REPORTS = {"NEWS", "PRESS", "RULING"}  # 기사끼리는 서로를 확인해 주지 못한다
 LEAD_ONLY = {"COMMUNITY", "YOUTUBE"}  # 반응은 사실 확인으로 세지 않는다
 COUNTS = {"DATA", "POPULATION", "STORE", "COMPLAINT_STAT"}  # 숫자에는 사람도 갈등도 들어 있지 않다
 STORY = {"place": "장소", "people": "사람", "conflict": "모순"}
@@ -87,7 +88,7 @@ def grade(tip):
     if kinds & HARD:
         return "SINGLE_DATA"
     # 같은 사실을 보도한 기사나, 주제만 겹치는 자료는 방향까지만 인정
-    if any(e["source"] in HARD for e in tip["evidence"]) or kinds & {"NEWS", "PRESS"} and len(kinds - {"NEWS", "PRESS"}) >= 1:
+    if any(e["source"] in HARD for e in tip["evidence"]) or kinds & REPORTS and len(kinds - REPORTS) >= 1:
         return "THEME"
     return "REMARK"
 

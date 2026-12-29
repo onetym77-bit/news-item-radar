@@ -56,9 +56,14 @@ RENOTICE = re.compile(r"재\s*(?:열람|공람|공고)|\(\s*정정\s*\)|정정\s
 
 # Routine administrative notices that rarely carry a citizen-facing change.
 NOISE = re.compile(
-    r"공시송달|건설업\s*(?:등록|폐업)|폐업신고|행정처분|과태료|시정명령|영업정지|입찰|채용|시험\s*(?:시행|합격)|"
-    r"모집|선발|교육생|자격|합격자|등록\s*공고|말소|세입세출외현금"
+    r"건설업\s*(?:등록|폐업)|폐업신고|입찰|채용|시험\s*(?:시행|합격)|"
+    r"모집|선발|교육생|자격|합격자|등록\s*공고|세입세출외현금"
 )
+# Sanctions and served-by-publication notices. Not noise: item-desk-v1/sanctions.py reads their bodies.
+# They stay out of the digest, because the title alone never says what was violated.
+SANCTION = re.compile(r"공시송달|행정처분|과태료|시정\s*명령|영업\s*정지|말소|이행강제금|대집행|변상금|강제\s*철거")
+SURNAME = "김이박최정강조윤장임한오서신권황안송류유전홍고문양손배백허남심노하곽성차주우구민진지엄채원천방공현함변염여추도소석선설마길"
+PERSON = re.compile(rf"(?<![가-힣])[{SURNAME}][가-힣]{{1,2}}(?=\s*(?:씨|님|귀하|외\s*\d+\s*(?:명|인)))")
 TOPICS = {
     "철회·취소·폐지": r"철회|취소|폐지|해제|중단|보류",
     "변경": r"변경|재정비|조정",
@@ -99,7 +104,16 @@ def topics_of(title, text=""):
 
 
 def is_noise(title):
-    return bool(NOISE.search(title or ""))
+    return bool(NOISE.search(title or "") and not SANCTION.search(title or ""))
+
+
+def is_sanction(title):
+    return bool(SANCTION.search(title or ""))
+
+
+def mask_person(title):
+    """This state is committed to a public repository, so a named addressee is blanked."""
+    return PERSON.sub("○○○", title)
 
 
 def prior_refs(text, own_no=None):
@@ -120,7 +134,7 @@ def http(url, data=None, headers=None, timeout=40):
 def parse_seoul_rows(page_html):
     records = []
     for number, ntt, title, dept, posted in ROW.findall(page_html):
-        title = clean(title, 200)
+        title = mask_person(clean(title, 200))
         records.append({
             "key": f"SEOUL_NOTICE|{ntt}",
             "source": "SEOUL_NOTICE",
@@ -132,6 +146,7 @@ def parse_seoul_rows(page_html):
             "url": SEOUL_VIEW.format(ntt),
             "text_hash": None,
             "noise": is_noise(title),
+            "sanction": is_sanction(title),
             "topics": topics_of(title),
             "renotice": bool(RENOTICE.search(title)) and not is_noise(title),
             "prior_refs": [],
@@ -250,6 +265,7 @@ def event(kind, record, stamp, **extra):
         "renotice": record.get("renotice", False),
         "prior_refs": record.get("prior_refs", []),
         "noise": record.get("noise", False),
+        "sanction": record.get("sanction", False),
     }
     if record.get("summary"):
         item["summary"] = record["summary"]
@@ -352,7 +368,7 @@ def render_digest(state, observed_at):
          "이미 게시된 공고가 수정됐습니다. 무엇이 바뀌었는지 원문과 첨부를 대조해야 합니다."),
         ("재열람·재공람·정정 (계획이 한 번 바뀐 것)", lambda e: e["kind"] == "NEW" and e["renotice"],
          "심의·의견 반영으로 계획안이 고쳐져 다시 공고된 것입니다. 앞선 공고와 무엇이 달라졌는지가 질문입니다."),
-        ("주제어에 걸린 새 공고", lambda e: e["kind"] == "NEW" and not e["renotice"] and strong(e) and not e["noise"],
+        ("주제어에 걸린 새 공고", lambda e: e["kind"] == "NEW" and not e["renotice"] and strong(e) and not e["noise"] and not e.get("sanction"),
          "제목·본문에 감시 주제어(철회·모아타운·정비·임대·용적률·토지거래·요금 등)가 있는 새 공고입니다."),
     ]
     out = [

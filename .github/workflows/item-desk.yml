@@ -68,6 +68,7 @@ jobs:
         env:
           NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
           NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
         run: python -X utf8 item-desk-v1/collect_views.py
       - name: Put every source on one desk
         run: python -X utf8 item-desk-v1/build_desk.py --minutes desk-in/minutes_latest.jsonl.gz --out desk-out
@@ -129,6 +130,7 @@ jobs:
               state = json.loads(path.read_text(encoding="utf-8"))
               assert set(state) == {"schema", "audits", "community_seen", "community_runs", "press_seen"}
               assert all(len(key) == 16 for key in state["community_seen"] + state["press_seen"])
+              assert all(set(row) <= {"status", "attempts", "findings", "body_tries", "body_read"} for row in state["audits"].values())
           path = root / "population_state.json"
           if path.is_file():  # 고른 동의 월평균만, 원자료 전체는 아님
               state = json.loads(path.read_text(encoding="utf-8"))
