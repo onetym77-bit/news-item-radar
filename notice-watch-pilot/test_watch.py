@@ -52,12 +52,12 @@ class ParseTests(unittest.TestCase):
         self.assertFalse(rows[0]["noise"])
         self.assertFalse(rows[1]["noise"])
         self.assertTrue(rows[1]["sanction"])
+        self.assertIn("요금·사용료", rows[2]["topics"])
         self.assertTrue(watch.is_noise("2027년 공공근로 참여자 모집 공고"))
 
     def test_named_addressee_is_blanked_before_the_state_is_committed(self):
         self.assertEqual(watch.mask_person("이행강제금 부과 홍길동 외 3명 공시송달"), "이행강제금 부과 ○○○ 외 3명 공시송달")
         self.assertEqual(watch.mask_person("종합건설사업자 행정처분(영업정지) 공고"), "종합건설사업자 행정처분(영업정지) 공고")
-        self.assertIn("요금·사용료", rows[2]["topics"])
 
     def test_urban_renotice_points_to_prior_notice(self):
         record = watch.urban_record(urban())
