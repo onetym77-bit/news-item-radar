@@ -31,7 +31,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # GitHub often starts schedules hours late. If someone already ran today's watch by hand,
+  # GitHub often starts schedules 3 to 11 hours late. The judging session runs today's watch itself at about 07:00 KST;
   # a late schedule would split the day's minutes over two bundles, and judging reads only the newest.
   gate:
     runs-on: ubuntu-latest
@@ -43,7 +43,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if [ "$GITHUB_EVENT_NAME" = schedule ]; then
-            since="$(date -u -d '8 hours ago' +%Y-%m-%dT%H:%M:%SZ)"
+            since="$(date -u -d '14 hours ago' +%Y-%m-%dT%H:%M:%SZ)"
             done_today="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/district-council-watch.yml/runs?branch=main&status=success&per_page=10" --jq "[.workflow_runs[] | select(.created_at > \"$since\" and .event != \"pull_request\")] | length" || echo 0)"
             if [ "$done_today" -gt 0 ]; then
               echo "::notice::Already watched today; cancelling the late schedule"

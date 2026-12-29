@@ -6,6 +6,9 @@ Usage: python rank_tips.py <desk folder> tips.json
 tips.json: [{"title": str,
   "place": a named place a camera can go to, or "",
   "people": who gains or loses there, or "",
+  "belief": what ordinary citizens take for granted ("다들 A라고 안다"), or "",
+  "actual": what the evidence says instead ("실제는 B"), or "",
+  "no_turn": why no such sentence could be written; needed when belief or actual is "",
   "conflict": what was ruled, promised or expected, and what goes on instead, or "",
   "ongoing": true if that conflict is still there today,
   "public": true if ordinary citizens use or meet it without knowing,
@@ -17,7 +20,9 @@ tips.json: [{"title": str,
   {"source": "OFFICIAL|NEWS", "url": "https://...", "note": what it says, "relation": ...}]}]
 
 Score: place, people and conflict together give 3; ongoing and public add 1 each.
-A tip that lacks one of the three, or rests on counts alone, is material, not a tip.
+A tip that lacks one of the three, rests on counts alone, or has no belief -> actual
+sentence is material, not a tip. Materials that lack only the sentence are listed first
+and never cut, so a good one is not buried by a rule drawn from six earlier picks.
 How far it is confirmed is shown next to the score and never changes it.
 relation: SAME_FACT (same place, project or figure) or SAME_THEME.
 Prints {"tips": [...], "materials": [...]}. Exits 1 if any evidence fails its check.
@@ -39,6 +44,7 @@ REPORTS = {"NEWS", "PRESS", "RULING"}  # 기사끼리는 서로를 확인해 주
 LEAD_ONLY = {"COMMUNITY", "YOUTUBE"}  # 반응은 사실 확인으로 세지 않는다
 COUNTS = {"DATA", "POPULATION", "STORE", "COMPLAINT_STAT"}  # 숫자에는 사람도 갈등도 들어 있지 않다
 STORY = {"place": "장소", "people": "사람", "conflict": "모순"}
+TURN = "통념 → 실제 한 문장"
 COVERED = {"NONE": "못 찾음", "OTHER_ANGLE": "다른 각도로 있음", "SAME_ANGLE": "같은 각도로 있음"}
 MAX_TIPS = 6
 MAX_MATERIALS = 8
@@ -50,10 +56,16 @@ def load_jsonl(path):
         return [json.loads(line) for line in handle]
 
 
+def has_turn(tip):
+    return all(str(tip.get(name) or "").strip() for name in ("belief", "actual"))
+
+
 def problems(tip, bodies, ids):
     found = []
-    found += [f"{name} 값 없음(비면 빈 문자열)" for name in STORY if not isinstance(tip.get(name), str)]
+    found += [f"{name} 값 없음(비면 빈 문자열)" for name in (*STORY, "belief", "actual") if not isinstance(tip.get(name), str)]
     found += [f"{name}는 true/false" for name in ("ongoing", "public") if not isinstance(tip.get(name), bool)]
+    if not has_turn(tip) and not str(tip.get("no_turn") or "").strip():
+        found.append("한 문장을 못 적은 이유(no_turn) 없음")
     if tip.get("covered") not in COVERED:
         found.append("covered 값 오류")
     if not tip.get("evidence"):
@@ -97,6 +109,8 @@ def missing(tip):
     lacks = [label for name, label in STORY.items() if not tip[name].strip()]
     if all(e["source"] in COUNTS for e in tip["evidence"]):
         lacks.append("숫자 밖의 근거")
+    if not has_turn(tip):
+        lacks.append(TURN)
     return lacks
 
 
@@ -113,8 +127,9 @@ def rank(tips):
         rows.append({**row, "final_score": score, "verdict": "취재 착수 검토" if score == 5 else "현장 확인 먼저"})
     order = {"CROSS": 0, "SINGLE_DATA": 1, "THEME": 2, "REMARK": 3}
     rows.sort(key=lambda r: (-r["final_score"], list(COVERED).index(r["covered"]), order[r["level"]]))
-    materials.sort(key=lambda r: len(r["missing"]))
-    return rows[:MAX_TIPS], materials[:MAX_MATERIALS]
+    only_turn = [m for m in materials if m["missing"] == [TURN]]
+    others = sorted((m for m in materials if m["missing"] != [TURN]), key=lambda r: len(r["missing"]))
+    return rows[:MAX_TIPS], only_turn + others[:MAX_MATERIALS]
 
 
 def main(argv):
