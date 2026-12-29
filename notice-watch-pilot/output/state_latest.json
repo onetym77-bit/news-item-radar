@@ -225,16 +225,13 @@
 "counts": {
 "SEOUL_NOTICE": 100
 },
-"event_counts": {
-"DISAPPEARED": 2,
-"NEW": 7
-},
+"event_counts": {},
 "failures": {
 "URBAN_READING": "HTTPError: HTTP Error 403: Forbidden"
 },
 "first_run": false,
 "model_calls": 0,
-"observed_at": "2026-12-29T13:01:36+09:00"
+"observed_at": "2026-12-29T13:11:35+09:00"
 },
 "records": {
 "SEOUL_NOTICE|471884": {
@@ -1968,6 +1965,6 @@
 "url": "https://www.seoul.go.kr/news/news_notice.do?bbsNo=277&nttNo=473047"
 }
 },
-"runs": 2,
+"runs": 3,
 "schema": 1
 }
