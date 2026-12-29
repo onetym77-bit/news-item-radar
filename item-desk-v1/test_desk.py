@@ -14,6 +14,7 @@ import collect_views as views  # noqa: E402
 import local_press  # noqa: E402
 import look  # noqa: E402
 import population_change  # noqa: E402
+import plan_watch  # noqa: E402
 import rank_tips as rank  # noqa: E402
 import store_change  # noqa: E402
 
@@ -156,6 +157,13 @@ class StoryTests(unittest.TestCase):
         self.assertEqual(coverage["story_passages"], 1)
 
 
+class ShiftItemTest(unittest.TestCase):
+    def test_desk_lists_shifts_and_not_plain_growth(self):
+        state = {"observed_at": "2026-12-28", "records": {"OA-1": {"label": "빵집"}},
+                 "shifts": [{"oa": "OA-1", "label": "민박", "rule": "MIX", "what": "층 지하", "text": "t", "first_seen": "2026-12-28"}]}
+        self.assertEqual([i["id"] for i in desk.data_items(state)], ["DATA|SHIFT|OA-1|MIX|층지하"])
+
+
 class RankTests(unittest.TestCase):
     def test_story_decides_the_score_and_confirmation_only_labels_it(self):
         remark = tip("시장", ev("MINUTES"), ongoing=True, public=True)
@@ -219,6 +227,33 @@ class RankTests(unittest.TestCase):
 
     def test_look_finds_context(self):
         self.assertEqual(len(list(look.find([minute()], "민박"))), 1)
+
+
+class PlanWatchTest(unittest.TestCase):
+    TODAY = date(2026, 3, 15)
+
+    @staticmethod
+    def notice(code, reason, title="관리계획 변경"):
+        return {"프로젝트코드": code, "지자체코드": code[:5], "안건명": title, "안건사유": reason, "업무절차": "열람공고", "담당자": "홍길동"}
+
+    def test_new_word_in_three_offices(self):
+        rows = [self.notice(f"{office}PPL{day}0001", "보정계수를 적용한 변경")
+                for office, day in (("11305", "20260224"), ("11350", "20260306"), ("11530", "20260309"))]
+        rows.append(self.notice("11305PPL202401010001", "관리계획 적용한 변경"))
+        items, newest, recent = plan_watch.plan_items(rows, self.TODAY)
+        self.assertEqual([i["id"] for i in items], ["PLAN|WORD|보정계수"])
+        self.assertEqual((newest, recent), (date(2026, 3, 9), 2))
+        self.assertNotIn("홍길동", json.dumps(items, ensure_ascii=False))
+        self.assertEqual(plan_watch.plan_items(rows[1:], self.TODAY)[0], [])
+        self.assertEqual(plan_watch.plan_items(rows, date(2026, 4, 1))[0], [])
+
+    def test_figures_before_and_after(self):
+        rows = [self.notice("11470PPL202603100001", "임대주택 세대 수 감소(28세대 → 20세대)"), self.notice("11000PPL999901010001", "가"),
+                self.notice("11470PPL202603100002", "면적 정정(8,404.60㎡ → 8,405㎡)")]
+        items, newest, _ = plan_watch.plan_items(rows, self.TODAY)
+        self.assertEqual(len(items), 1)
+        self.assertIn("28세대 → 20세대", items[0]["text"])
+        self.assertEqual(newest, date(2026, 3, 10))
 
 
 class LocalPressTest(unittest.TestCase):
