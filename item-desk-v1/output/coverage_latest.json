@@ -1,24 +1,26 @@
 {
  "schema": 1,
- "date": "2026-12-28",
+ "date": "2026-12-29",
  "model_calls": 0,
  "article_gate": "NOT_EVALUATED",
  "sources": {
   "MINUTES": {
-   "status": "OK",
-   "count": 38,
-   "chars_total": 1823220,
-   "chars_excerpted": 203567,
-   "note": "전문 1,823,220자 중 발췌 203,567자(11%)"
+   "status": "NONE",
+   "count": 0,
+   "chars_total": 0,
+   "chars_excerpted": 0,
+   "note": "새 회의록 없음"
   },
   "NOTICE": {
    "status": "OK",
-   "count": 4,
+   "count": 10,
    "note": "접속 실패: URBAN_READING"
   },
   "LANDUSE": {
-   "status": "OK",
-   "count": 2
+   "status": "FAILED",
+   "count": 0,
+   "error": "URLError:",
+   "note": "URLError:"
   },
   "DATA": {
    "status": "OK",
@@ -36,30 +38,46 @@
   },
   "PRESS": {
    "status": "OK",
-   "count": 7,
-   "note": "RSS 12개 신문, RSS가 없어 못 읽는 신문 14개"
+   "count": 60,
+   "note": "RSS 12개 신문, RSS가 없어 못 읽는 신문 14개 · 본문 29건 읽어 2건에서 대목 찾음 · 본문 안 읽음: 시정일보(robots로 막힘), 중랑신문(robots로 막힘)"
   },
   "AUDIT": {
    "status": "OK",
-   "count": 10
+   "count": 10,
+   "note": "이번에 전문 6건 검색, 아직 전문을 못 본 보고서 4건"
+  },
+  "SANCTION": {
+   "status": "OK",
+   "count": 6,
+   "note": "최근 7일, 본문 확인 1건 · 안 읽음: seoulboard.seoul.go.kr(robots로 막힘)"
+  },
+  "RULING": {
+   "status": "OK",
+   "count": 2,
+   "note": "최근 10일 기사 910건에서 고름, 판결문이 아니라 보도"
   },
   "COMPLAINT_STAT": {
    "status": "OK",
    "count": 1
   },
   "COMPLAINT_CASE": {
-   "status": "OK",
-   "count": 10
+   "status": "FAILED",
+   "count": 0,
+   "error": "URLError:",
+   "note": "URLError:"
   },
   "COMMUNITY": {
    "status": "OK",
-   "count": 1
+   "count": 15
   },
   "YOUTUBE": {
    "status": "OK",
-   "count": 30
+   "count": 13,
+   "note": "분쟁 검색 영상 166개 중 서울의 장소와 다툼이 함께 나온 12개"
   }
  },
- "themes_in_two_sources": 11,
- "name_matches": 12
+ "themes_in_two_sources": 7,
+ "name_matches": 0,
+ "story_passages": 0,
+ "body_passages": 17
 }
