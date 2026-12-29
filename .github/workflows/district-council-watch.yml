@@ -31,7 +31,31 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # GitHub often starts schedules hours late. If someone already ran today's watch by hand,
+  # a late schedule would split the day's minutes over two bundles, and judging reads only the newest.
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      actions: write  # only to cancel this very run
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            since="$(date -u -d '8 hours ago' +%Y-%m-%dT%H:%M:%SZ)"
+            done_today="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/district-council-watch.yml/runs?branch=main&status=success&per_page=10" --jq "[.workflow_runs[] | select(.created_at > \"$since\" and .event != \"pull_request\")] | length" || echo 0)"
+            if [ "$done_today" -gt 0 ]; then
+              echo "::notice::Already watched today; cancelling the late schedule"
+              # Cancelled, not merely skipped, so that the workflows after this one can tell.
+              gh api -X POST "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/cancel"
+              sleep 60
+              exit 1
+            fi
+          fi
+
   test:
+    needs: gate
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -124,6 +148,6 @@ jobs:
           git diff --cached --exit-code -- agent-system-v1/QUESTION_QUALITY_AUDIT.csv
           if ! git diff --cached --quiet; then
             git commit -m "Record bounded district windows for run $GITHUB_RUN_ID"
-            git push origin HEAD:main
+            bash .github/scripts/push-with-rebase.sh main
           fi
 

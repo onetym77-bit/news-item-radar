@@ -21,7 +21,7 @@ concurrency:
 jobs:
   build:
     # Fork pull requests get neither secrets nor a write token, so they stop at the tests.
-    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.event != 'pull_request' }}
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.event != 'pull_request' && github.event.workflow_run.conclusion != 'skipped' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
