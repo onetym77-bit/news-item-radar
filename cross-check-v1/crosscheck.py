@@ -12,6 +12,11 @@ Two recipes, both built from the official Seoul open-data file server:
    with the same calendar window of earlier years. Flags a record high or low
    for the city and the districts with the largest jump.
 
+3. SHIFT (shift_rules.py): where the leading neighbourhood changed, where the make-up
+   of new openings changed, and where basements sit on flood traces far more often
+   than ground-floor units of the same trade. Two items the reporter picked came
+   from such shifts; plain rises and falls never did, so the desk shows these.
+
 Results are verification questions for a reporter, never article candidates.
 Wording rule from earlier work: a flood trace marks a building or parcel that
 reported damage, so never write that a specific unit was flooded.
@@ -32,6 +37,8 @@ from datetime import date, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+import shift_rules
+
 BASE = Path(__file__).resolve().parent
 OUT = BASE / "output"
 STATE = OUT / "state_latest.json"
@@ -51,6 +58,13 @@ LICENSES = {
     "OA-16146": "목욕장업",
     "OA-16142": "체력단련장업",
     "OA-16084": "제과점영업",
+}
+# Read only for the shift rules. One of these failing is recorded and does not stop the run.
+SHIFT_ONLY = {
+    "OA-16095": "휴게음식점",
+    "OA-16090": "유흥주점",
+    "OA-16089": "단란주점",
+    "OA-16137": "수영장업",
 }
 BASEMENT = re.compile(r"지하|지층|반지하|(?<![A-Za-z0-9])B\s?\d")
 OPEN_STATES = ("영업", "정상")
@@ -186,6 +200,35 @@ def flood_basement(license_rows, polygons, previous_keys, today):
     return result
 
 
+def floor_counts(rows, polygons):
+    """(open, on a flood trace, licensed after that flood) for basement and for other units."""
+    transform, points = to_5179(), {}
+    for index, row in enumerate(rows):
+        if is_open(row):
+            try:
+                points[index] = transform.transform(float(row["좌표정보(X)"]), float(row["좌표정보(Y)"]))
+            except (KeyError, ValueError):
+                continue
+    hits, counts = flood_years_for(points, polygons), {True: [0, 0, 0], False: [0, 0, 0]}
+    for index in points:
+        count, licensed = counts[is_basement(rows[index])], parse_day(rows[index].get("인허가일자"))
+        count[0] += 1
+        if index in hits:
+            count[1] += 1
+            count[2] += bool(licensed and licensed.year > max(hits[index]))
+    return counts[True], counts[False]
+
+
+def shifts(license_rows, polygons, previous, today):
+    found = []
+    for oa, (label, rows) in license_rows.items():
+        by_year = shift_rules.windows(shift_rules.facts(rows, parse_day, is_basement), today)
+        signals = shift_rules.rank_flip(by_year) + shift_rules.mix_shift(by_year)
+        signals += shift_rules.overlap(*floor_counts(rows, polygons))
+        found += [{"oa": oa, "label": label, **s} for s in signals]
+    return shift_rules.with_first_seen(found, previous, today)
+
+
 def record_openings(license_rows, today):
     result = {}
     cutoff = (today.month, today.day)
@@ -226,7 +269,7 @@ def record_openings(license_rows, today):
     return result
 
 
-def render(flood, records, observed_at, first_run):
+def render(flood, records, observed_at, first_run, signals=(), missing=()):
     out = [
         "# 서울 원자료 교차 대조 (주간)",
         "",
@@ -260,10 +303,14 @@ def render(flood, records, observed_at, first_run):
         out.append(f"- {item['label']} ({item['window']}): 올해 {item['this_year']}건, {flag} · 최근 {series}")
         for jump in item["district_jumps"][:3]:
             out.append(f"  - {jump['district']}: 작년 같은 기간 {jump['last_year']} → 올해 {jump['this_year']}")
+    out += ["", "## 3. 순위 뒤집힘·구성 변화·위험 겹침", "", "- 올해 1월 1일부터 오늘까지를 앞선 해의 같은 기간과 비교합니다(1~2월에는 지난해 전체). 왜 바뀌었는지는 확인하지 않았습니다."]
+    out += [f"- {s['label']} · {s['text']} · 처음 잡힌 날 {s['first_seen']}" for s in signals] or ["- 없음"]
+    if missing:
+        out.append(f"- 이번에 못 받은 업종: {', '.join(missing)}")
     return "\n".join(out) + "\n"
 
 
-def compact_state(flood, records, observed_at):
+def compact_state(flood, records, observed_at, signals=(), missing=()):
     return {
         "schema": 1,
         "observed_at": observed_at.isoformat(),
@@ -274,6 +321,8 @@ def compact_state(flood, records, observed_at):
                                                     "registered_after_flood", "repeat_flooded")}
                           for k, v in flood.items()},
         "records": records,
+        "shifts": list(signals),
+        "shifts_missing": list(missing),
     }
 
 
@@ -290,12 +339,20 @@ def main(argv=None):
         print(f"source access failed; previous state kept: {exc}", file=sys.stderr)
         return 1
     today = observed_at.date()
+    extra, missing = {}, []
+    for inf, label in SHIFT_ONLY.items():
+        try:
+            extra[inf] = (label, fetch_license(inf))
+        except Exception as exc:
+            missing.append(label)
+            print(f"{label} not read: {exc}", file=sys.stderr)
+    signals = shifts({**license_rows, **extra}, polygons, previous.get("shifts", []), today)
     flood = flood_basement(license_rows, polygons, previous_keys, today)
     records = record_openings(license_rows, today)
     OUT.mkdir(parents=True, exist_ok=True)
-    STATE.write_text(json.dumps(compact_state(flood, records, observed_at), ensure_ascii=False, indent=0,
+    STATE.write_text(json.dumps(compact_state(flood, records, observed_at, signals, missing), ensure_ascii=False, indent=0,
                                 sort_keys=True) + "\n", encoding="utf-8")
-    DIGEST.write_text(render(flood, records, observed_at, not previous_keys), encoding="utf-8")
+    DIGEST.write_text(render(flood, records, observed_at, not previous_keys, signals, missing), encoding="utf-8")
     print(json.dumps({k: v["on_flood_trace"] for k, v in flood.items()}, ensure_ascii=False))
     return 0
 

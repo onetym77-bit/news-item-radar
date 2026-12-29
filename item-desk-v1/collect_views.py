@@ -329,7 +329,13 @@ def collect_stores(_state):  # pragma: no cover - reads the file its own step ju
     return store_items(state), f"{state['quarter'][:4]}년 {int(state['quarter'][5:7])}월 기준, 분기마다 갱신"
 
 
-COLLECTORS = {"POPULATION": collect_population, "STORE": collect_stores, "AUDIT": collect_audits, "SANCTION": collect_sanction_notices, "RULING": collect_ruling_reports, "LANDUSE": collect_landuse,
+def collect_plans(_state):  # pragma: no cover - network
+    from plan_watch import SHOW, collect
+    items, newest, recent = collect(datetime.now(KST).date())
+    return items, f"최근 {SHOW}일 등록 {recent}건 확인, 가장 최근 등록 {newest.isoformat()}, 고시에서 등록까지 보통 19일"
+
+
+COLLECTORS = {"POPULATION": collect_population, "STORE": collect_stores, "AUDIT": collect_audits, "SANCTION": collect_sanction_notices, "RULING": collect_ruling_reports, "LANDUSE": collect_landuse, "PLAN": collect_plans,
               "COMPLAINT_STAT": collect_complaint_stats, "COMPLAINT_CASE": collect_complaint_cases,
               "PRESS": collect_local_press, "COMMUNITY": collect_community, "YOUTUBE": collect_youtube}
 

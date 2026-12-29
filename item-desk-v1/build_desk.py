@@ -33,10 +33,11 @@ KST = ZoneInfo("Asia/Seoul")
 TOTAL_BUDGET = 220_000   # characters of minute text put in front of the judge
 MINUTE_CAP = 14_000
 NOTICE_DAYS = 14
-SOURCE_LABELS = {"MINUTES": "구의회 회의록", "NOTICE": "서울시 고시·공고", "LANDUSE": "도시계획 결정 고시",
+SOURCE_LABELS = {"MINUTES": "구의회 회의록", "NOTICE": "서울시 고시·공고", "LANDUSE": "도시계획 결정 고시", "PLAN": "계획 공람·고시 감시",
                  "DATA": "원자료 교차대조", "POPULATION": "동네별 생활인구 변화", "STORE": "동네별 업종 변화", "PRESS": "지역신문",
                  "AUDIT": "서울시 감사 결과", "SANCTION": "행정처분·공시송달 공고", "RULING": "판결·공유재산 보도 검색", "COMPLAINT_STAT": "민원 통계", "COMPLAINT_CASE": "공개 민원사례",
                  "COMMUNITY": "커뮤니티 글 제목", "YOUTUBE": "유튜브"}
+SHIFT_LABELS = {"RANK": "순위 뒤집힘", "MIX": "구성 변화", "OVERLAP": "위험 겹침"}
 
 NUMBER = re.compile(r"\d[\d,.]*\s*(?:억|만|천|백)?\s*(?:원|명|건|%|퍼센트|배|곳|개소|세대|가구|호|대|㎡|평|톤|시간|분|년째|개월)")
 STRONG = ("처음", "최초", "유일", "한 번도", "한 건도", "전무", "오히려", "불과", "방치", "중단", "취소", "폐쇄",
@@ -96,13 +97,10 @@ def data_items(state):
                       "title": f"침수 기록 건물 위 지하 {row['label']}",
                       "text": f"영업 중 지하 {row['open_basement']:,}곳 가운데 침수흔적 위 {row['on_flood_trace']:,}곳, "
                               f"침수 뒤 등록 {row['registered_after_flood']:,}곳, 2회 이상 기록 {row['repeat_flooded']:,}곳"})
-    for oa, row in sorted(state.get("records", {}).items()):
-        years = " · ".join(f"{y} {n:,}" for y, n in sorted(row["by_year"].items())[-6:])
-        jumps = ", ".join(f"{j['district']} {j['last_year']}→{j['this_year']}" for j in row.get("district_jumps", []))
-        flag = {"RECORD_HIGH": "같은 기간 최다", "RECORD_LOW": "같은 기간 최소"}.get(row.get("flag"), "기록 아님")
-        items.append({"id": f"DATA|LICENSE|{oa}", "source": "DATA", "date": when, "url": base.format(oa),
-                      "title": f"{row['label']} 신규 인허가 {row['this_year']:,}건({flag})",
-                      "text": f"{row['window']} 기준 {years}" + (f" · 급증 구: {jumps}" if jumps else "")})
+    for row in state.get("shifts", []):  # 늘었다·줄었다(records)는 싣지 않는다
+        items.append({"id": f"DATA|SHIFT|{row['oa']}|{row['rule']}|{row['what'].replace(' ', '')}", "source": "DATA", "date": when,
+                      "url": base.format(row["oa"]), "title": f"{row['label']} {SHIFT_LABELS[row['rule']]}: {row['what']}",
+                      "text": f"{row['text']} · 처음 잡힌 날 {row['first_seen']}"})
     return items
 
 
@@ -220,7 +218,7 @@ def theme_overlaps(themes, minutes, items):
                         best.append({"key": minute["key"], "district": minute["source_name"], "line": line[:260]})
             rows.append({"theme": theme["name"], "sources": dict(by_source),
                          "districts": sorted({m["source_name"] for _, m in hits}), "lines": best[:4]})
-    evidence = {"DATA", "POPULATION", "STORE", "NOTICE", "SANCTION", "LANDUSE", "AUDIT", "COMPLAINT_STAT"}
+    evidence = {"DATA", "POPULATION", "STORE", "NOTICE", "SANCTION", "PLAN", "LANDUSE", "AUDIT", "COMPLAINT_STAT"}
     rows.sort(key=lambda r: (-len(evidence & set(r["sources"])), -len(r["sources"]), -len(r["districts"])))
     return rows
 
@@ -229,7 +227,7 @@ def name_matches(items, minutes, limit=40):
     """Rare words of a notice, audit or data title that also occur in a few minutes."""
     rows = []
     for item in items:
-        if item["source"] not in {"NOTICE", "LANDUSE", "AUDIT", "COMPLAINT_CASE"}:
+        if item["source"] not in {"NOTICE", "LANDUSE", "PLAN", "AUDIT", "COMPLAINT_CASE"}:
             continue
         for word in sorted(set(re.findall(r"[가-힣A-Za-z0-9]{4,}", item["title"]))):
             if word in GENERIC or word.isdigit() or re.fullmatch(r"제?\d+[가-힣]?.*호", word):
@@ -278,7 +276,7 @@ def render(items, excerpts, stories, themes, names, coverage):
     lines += [f"- `{r['word']}` {r['item']} «{r['title']}» ↔ {r['district']} {', '.join(r['minutes'])}: …{r['line']}…"
               for r in names] or ["- 없음"]
     lines += ["", "## 4. 회의록 외 자료 전체", ""]
-    for source in ("DATA", "POPULATION", "STORE", "NOTICE", "SANCTION", "LANDUSE", "AUDIT", "COMPLAINT_STAT", "COMPLAINT_CASE", "RULING", "PRESS",
+    for source in ("DATA", "POPULATION", "STORE", "NOTICE", "SANCTION", "PLAN", "LANDUSE", "AUDIT", "COMPLAINT_STAT", "COMPLAINT_CASE", "RULING", "PRESS",
                    "YOUTUBE", "COMMUNITY"):
         rows = [i for i in items if i["source"] == source]
         lines += [f"### {SOURCE_LABELS[source]} ({len(rows)}건)", ""]
@@ -351,6 +349,8 @@ def main(argv=None):
     if last.get("failures"):
         reports["NOTICE"]["note"] = "접속 실패: " + ", ".join(sorted(last["failures"]))
     reports["DATA"] = {**freshness(data.get("observed_at"), today, 9), "count": len(facts)}
+    if data.get("shifts_missing"):
+        reports["DATA"]["note"] = " · ".join(filter(None, [reports["DATA"].get("note"), "못 받은 업종: " + ", ".join(data["shifts_missing"])]))
     items = facts + notices + views["items"]
     themes = json.loads((BASE / "themes.json").read_text(encoding="utf-8"))["themes"]
     text, coverage = build(minutes, items, reports, themes, today)

@@ -78,6 +78,7 @@ jobs:
           assert state["schema"] == 1
           assert state["article_gate"] == "NOT_EVALUATED"
           assert state["model_calls"] == 0
+          assert all(set(s) == {"oa", "label", "rule", "what", "text", "first_seen"} for s in state["shifts"])
           PY
           git diff --exit-code -- agent-system-v1/ITEM_LEDGER.csv
           git diff --exit-code -- agent-system-v1/QUESTION_QUALITY_AUDIT.csv

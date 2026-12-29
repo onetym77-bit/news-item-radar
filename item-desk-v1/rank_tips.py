@@ -38,7 +38,7 @@ from urllib.parse import urlparse
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "council-monitor-v1"))
 from verify_quotes import quote_found  # noqa: E402
 
-HARD = {"NOTICE", "SANCTION", "LANDUSE", "DATA", "POPULATION", "STORE", "AUDIT", "COMPLAINT_STAT", "OFFICIAL"}
+HARD = {"NOTICE", "SANCTION", "LANDUSE", "PLAN", "DATA", "POPULATION", "STORE", "AUDIT", "COMPLAINT_STAT", "OFFICIAL"}
 SOFT = {"MINUTES", "COMPLAINT_CASE", "NEWS", "PRESS", "RULING"}
 REPORTS = {"NEWS", "PRESS", "RULING"}  # 기사끼리는 서로를 확인해 주지 못한다
 LEAD_ONLY = {"COMMUNITY", "YOUTUBE"}  # 반응은 사실 확인으로 세지 않는다
