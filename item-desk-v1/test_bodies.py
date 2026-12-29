@@ -26,6 +26,15 @@ class Robots(unittest.TestCase):
         self.assertTrue(bodies.permitted("User-agent: *\nDisallow: /admin", "https://a.kr/news/1"))
 
 
+    def test_blank_lines_and_order_do_not_change_the_answer(self):
+        city = "User-agent: *\nDisallow: /\n\nAllow: /$\nAllow: /news\nDisallow: /news/private*x\n"
+        self.assertTrue(bodies.permitted(city, "https://a.kr/news/news_notice.do?bbsNo=277"))
+        self.assertTrue(bodies.permitted(city, "https://a.kr/"))
+        self.assertFalse(bodies.permitted(city, "https://a.kr/etc"))
+        self.assertFalse(bodies.permitted(city, "https://a.kr/news/private/1x"))
+        self.assertTrue(bodies.permitted("User-agent: *\nDisallow:\n", "https://a.kr/etc"))
+
+
 class Names(unittest.TestCase):
     def test_names_are_masked_and_places_are_kept(self):
         text = bodies.mask_names("상호 | 가나건설㈜ (홍길동) | 대표자 : 김철수 | 이 영 희 | 강남구 언주로 | 영업정지 | 위반내용 | 박민수 외 3명 | 최민지 | ")

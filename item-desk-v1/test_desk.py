@@ -81,7 +81,7 @@ class ViewTests(unittest.TestCase):
         self.assertEqual((report["A"]["status"], report["B"]["status"]), ("FAILED", "OK"))
 
     def test_community_keeps_titles_only_and_drops_ads_repeats_and_contacts(self):
-        rows = [{"title": "<b>월세</b> 너무 올랐어요 010-1234-5678", "link": "https://a", "description": "사적인 본문"},
+        rows = [{"title": "<b>월세</b> 너무 올랐어요 010-1234-5678", "link": "https://a", "description": "서울 관악구 사적인 본문"},
                 {"title": "서울 원룸 분양 상담", "link": "https://b"},
                 {"title": "월세 너무 올랐어요 010-1234-5678", "link": "https://c"}]
         items, keys = views.community_items([({"q": "월세", "theme": "rent"}, "cafearticle", rows)], [])
@@ -92,7 +92,7 @@ class ViewTests(unittest.TestCase):
 
     def test_community_title_must_carry_the_topic_and_not_another_region(self):
         rows = [{"title": "이혼하려고 하는데 도와주세요", "link": "https://a"}, {"title": "부산 월세 어떤가요", "link": "https://b"},
-                {"title": "신림 월세가 또 올랐어요", "link": "https://c"}]
+                {"title": "신림 월세가 또 올랐어요", "description": "서울 관악구", "link": "https://c"}]
         items, _ = views.community_items([({"q": "월세", "must": ["월세"]}, "cafearticle", rows)], [])
         self.assertEqual([i["url"] for i in items], ["https://c"])
 

@@ -16,13 +16,13 @@
   {"q": "서울 재개발 현금청산 이주", "theme": "redevelopment", "must": ["현금청산", "이주", "철거", "강제수용"]},
   {"q": "서울 재개발 세입자 주거이전비", "theme": "redevelopment", "must": ["이전비", "세입자", "이주"]},
   {"q": "서울 모아타운 반대", "theme": "redevelopment", "must": ["모아타운", "반대"]},
-  {"q": "서울 청년안심주택 보증금", "theme": "public_housing", "must": ["청년안심", "안심주택", "보증금"]},
-  {"q": "서울 임대주택 퇴거", "theme": "public_housing", "must": ["퇴거", "임대주택", "재계약"]},
-  {"q": "서울 전세사기 경매 건물", "theme": "rent", "must": ["전세사기", "경매", "보증금"]},
   {"q": "서울 건물 붕괴 위험 주민", "theme": "unsafe_building", "must": ["붕괴", "균열", "안전진단", "위험"]},
-  {"q": "서울 목욕탕 헬스장 폐업 환불", "theme": "bath_gym", "must": ["환불", "먹튀", "폐업"]},
-  {"q": "서울 요양원 폐쇄", "theme": "care", "must": ["요양", "폐쇄", "폐원"]},
-  {"q": "서울 어린이집 폐원 통보", "theme": "childcare", "must": ["폐원", "폐쇄"]},
-  {"q": "서울 구청 민원 답변 황당", "theme": "contract", "must": ["민원", "구청"]}
+  {"q": "서울 재건축 상가 갈등", "theme": "redevelopment", "must": ["상가", "갈등", "소송"]},
+  {"q": "서울 공영주차장 폐쇄 주민", "theme": "public_land", "must": ["폐쇄", "철거", "반대"]},
+  {"q": "서울 공원 점유 철거", "theme": "public_land", "must": ["점유", "철거"]},
+  {"q": "서울 통행로 막은 펜스 사유지", "theme": "public_land", "must": ["펜스", "통행", "사유지", "막아", "막은"]},
+  {"q": "서울 청년안심주택 퇴거 경매", "theme": "public_housing", "must": ["안심주택"]},
+  {"q": "서울 오피스텔 관리비 단전 단수", "theme": "stalled", "must": ["단전", "단수"]},
+  {"q": "서울 구청 철거 통보 가게", "theme": "illegal_building", "must": ["철거"]}
  ]
 }

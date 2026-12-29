@@ -16,7 +16,6 @@ from functools import lru_cache
 from urllib.error import HTTPError
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
-from urllib.robotparser import RobotFileParser
 
 from build_desk import AFFECTED, sentences, squash, story_passages
 
@@ -59,9 +58,37 @@ def robots_text(root):  # pragma: no cover - network
 def permitted(robots, url):
     if robots is None:  # 확인하지 못하면 읽지 않는다
         return False
-    parser = RobotFileParser()
-    parser.parse(robots.lstrip("\ufeff").splitlines())
-    return all(parser.can_fetch(reader, url) for reader in READERS)
+    parts = urlparse(url)
+    path = (parts.path or "/") + (f"?{parts.query}" if parts.query else "")
+    groups = robots_groups(robots)
+    return all(path_allowed(groups, reader, path) for reader in READERS)
+
+
+def robots_groups(robots):
+    """RFC 9309: blank lines do not end a group. The standard library read them differently by version."""
+    groups, names, open_group = {}, [], False
+    for line in robots.lstrip("\ufeff").splitlines():
+        field, _, value = line.split("#")[0].partition(":")
+        field, value = field.strip().lower(), value.strip()
+        if field == "user-agent":
+            names = names + [value.lower()] if open_group else [value.lower()]
+            open_group = True
+            groups.setdefault(value.lower(), [])
+        elif field in ("allow", "disallow"):
+            open_group = False
+            if value:
+                for name in names:
+                    groups[name].append((field == "allow", value))
+    return groups
+
+
+def path_allowed(groups, reader, path):
+    """The longest matching rule wins; allow wins a tie."""
+    own = [rules for name, rules in groups.items() if name != "*" and name and name in reader.lower()]
+    rules = [r for group in own for r in group] if own else groups.get("*", [])
+    hits = [(len(rule), allow) for allow, rule in rules
+            if re.match(re.escape(rule).replace(r"\*", ".*").removesuffix(r"\$") + ("$" if rule.endswith("$") else ""), path)]
+    return max(hits)[1] if hits else True
 
 
 def why_not(url):

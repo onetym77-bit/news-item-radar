@@ -38,7 +38,8 @@ AUDIT_BODY_DAYS = 3  # 전문에서 찾은 대목을 며칠 동안 보여 줄지
 COMMUNITY_KINDS = {"cafearticle": "네이버 카페", "kin": "네이버 지식iN"}
 SEEN_LIMIT = 6000
 AD_TERMS = ("분양", "상담", "할인", "이벤트", "모집", "추천업체", "견적", "최저가", "무료체험", "매물", "협찬",
-            "대출", "렌탈", "공동구매", "홍보", "양도", "매매", "뉴스레터", "입주 예정", "특가", "경매")
+            "대출", "렌탈", "공동구매", "홍보", "양도", "매매", "뉴스레터", "입주 예정", "특가", "경매",
+            "풀옵션", "역세권", "변호사", "공인중개", "가이드", "총정리", "요양병원 -", "시험 일정", "당첨자", "갭투자", "[보증금", ">>")
 OTHER_REGIONS = ("부산", "대구", "인천", "광주", "대전", "울산", "세종", "제주", "경기", "강원", "충북", "충남", "충청", "전북",
                  "전남", "전라", "경북", "경남", "경상", "수원", "용인", "고양", "성남", "부천", "안산", "안양", "남양주", "화성",
                  "평택", "의정부", "김포", "파주", "광명", "하남", "오산", "천안", "청주", "전주", "포항", "창원", "영종도")
@@ -227,8 +228,8 @@ def community_items(responses, seen, first_run=False):
                 continue
             if query.get("must") and not any(t in title for t in query["must"]):
                 continue  # 검색 API가 본문만 스친 글까지 돌려준다
-            if kind == "kin" and not (SEOUL.search(near := f"{title} {clean(row.get('description'), 400)}") and PLACE.search(near)):
-                continue  # 지식iN은 장소 없는 법률 상담이 대부분이다. 본문은 여기서 보기만 하고 남기지 않는다
+            if not (SEOUL.search(near := f"{title} {clean(row.get('description'), 400)}") and PLACE.search(near)):
+                continue  # 장소 없는 글은 법률 상담과 홍보가 대부분이다. 본문은 여기서 보기만 하고 남기지 않는다
             seen_set.add(key)
             new_keys.append(key)
             titles[title] += 1
