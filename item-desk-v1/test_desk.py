@@ -129,7 +129,7 @@ class ViewTests(unittest.TestCase):
 
 def tip(title, *evidence, **kw):
     return {"title": title, "place": "현대시장", "people": "상인", "conflict": "사용금지 등급인데 영업", "ongoing": False,
-            "public": False, "covered": "NONE", "scale": "", "evidence": list(evidence), **kw}
+            "public": False, "covered": "NONE", "scale": "", "belief": "위험 등급이면 문을 닫는다", "actual": "영업 중이다", "evidence": list(evidence), **kw}
 
 
 class StoryTests(unittest.TestCase):
@@ -169,6 +169,19 @@ class RankTests(unittest.TestCase):
                                      tip("이야기와 숫자", ev("MINUTES"), ev("DATA"))])
         self.assertEqual([r["title"] for r in rows], ["이야기와 숫자"])
         self.assertEqual({m["title"]: m["missing"] for m in materials}, {"장소 없음": ["장소"], "숫자뿐": ["숫자 밖의 근거"]})
+
+    def test_no_belief_to_overturn_keeps_the_tip_as_the_first_material(self):
+        weak = [tip(f"장소 없음 {i}", ev("MINUTES"), place="") for i in range(9)]
+        flat = [tip(f"한 문장 없음 {i}", ev("MINUTES"), actual=" ", no_turn="늦어졌다는 말뿐", ongoing=True, public=True) for i in range(9)]
+        rows, materials = rank.rank(weak + flat)
+        self.assertEqual(rows, [])
+        self.assertTrue(all(m["missing"] == [rank.TURN] and m["no_turn"] for m in materials[:9]))
+        self.assertEqual(len(materials), 9 + rank.MAX_MATERIALS)
+
+    def test_missing_sentence_needs_a_reason(self):
+        bare = tip("이유 없음", ev("OFFICIAL", url="https://a.kr", note="n"), belief="")
+        self.assertEqual(rank.problems(bare, {}, {}), ["한 문장을 못 적은 이유(no_turn) 없음"])
+        self.assertEqual(rank.problems({**bare, "no_turn": "통념을 못 찾음"}, {}, {}), [])
 
     def test_same_story_already_reported_goes_below_an_equal_one(self):
         rows, _ = rank.rank([tip("보도됨", ev("MINUTES"), ev("OFFICIAL"), covered="SAME_ANGLE"), tip("새것", ev("MINUTES"))])
