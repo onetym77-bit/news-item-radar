@@ -79,7 +79,19 @@ def main():
             continue
         kept, errors = 0, []
         with gzip.open(OUT / f"portal-{source['id']}.jsonl.gz", "wt", encoding="utf-8") as handle:
-            waiting = [r for r in found.get(source["id"], []) if r["docid"] not in done]
+            rows = found.get(source["id"], [])
+            # The portal lists one meeting under several document ids: fetch each (date, label) once.
+            # Committee entries numbered 제0차 can be different meetings, so those stay apart.
+            seen = {(r["meeting_date"], r["label"]) for r in rows if r["docid"] in done}
+            waiting = []
+            for row in rows:
+                pair = (row["meeting_date"], row["label"])
+                if row["label"].endswith("제0차") and "본회의" not in row["label"]:
+                    pair += (row["docid"],)
+                if row["docid"] not in done and pair not in seen:
+                    seen.add(pair)
+                    waiting.append(row)
+            print(source["name"], "waiting", len(waiting), flush=True)
             # Audits first, then floor questions and budgets: a day's quota does not cover everything.
             rank = {r["docid"]: next((i for i, w in enumerate(("감사", "본회의", "예산결산")) if w in r["label"]), 3) for r in waiting}
             waiting.sort(key=lambda r: r["meeting_date"], reverse=True)
