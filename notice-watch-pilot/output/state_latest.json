@@ -332,16 +332,13 @@
 "counts": {
 "SEOUL_NOTICE": 100
 },
-"event_counts": {
-"DISAPPEARED": 4,
-"NEW": 3
-},
+"event_counts": {},
 "failures": {
 "URBAN_READING": "HTTPError: HTTP Error 403: Forbidden"
 },
 "first_run": false,
 "model_calls": 0,
-"observed_at": "2026-12-30T09:06:22+09:00"
+"observed_at": "2026-12-30T11:37:35+09:00"
 },
 "records": {
 "SEOUL_NOTICE|471884": {
@@ -1307,7 +1304,6 @@
 },
 "SEOUL_NOTICE|472604": {
 "dept": "고령사회대응과",
-"gone": "2026-12-30T09:06:22+09:00",
 "id": "472604",
 "key": "SEOUL_NOTICE|472604",
 "noise": false,
@@ -1315,7 +1311,7 @@
 "prior_refs": [],
 "renotice": false,
 "sanction": false,
-"seq": 12043,
+"seq": 12040,
 "source": "SEOUL_NOTICE",
 "text_hash": null,
 "title": "무연고 사망자 공고",
@@ -2127,6 +2123,6 @@
 "url": "https://www.seoul.go.kr/news/news_notice.do?bbsNo=277&nttNo=473080"
 }
 },
-"runs": 4,
+"runs": 5,
 "schema": 1
 }
