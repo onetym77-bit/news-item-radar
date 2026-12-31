@@ -1,15 +1,21 @@
 # 서울 고시·공고 변경 감시 (최근 7일)
 
-- 마지막 관측: 2026-12-31T09:06:20+09:00 · 누적 실행 6회
+- 마지막 관측: 2026-12-31T11:29:29+09:00 · 누적 실행 7회
 - 관측 범위: 서울시 고시공고 최근 100건, 도시관리계획 열람공고 최근 45일
-- 이번 실행 수집: {"SEOUL_NOTICE": 100} · 이번 실행 변화: {"NEW": 6, "DISAPPEARED": 2}
+- 이번 실행 수집: {"SEOUL_NOTICE": 100} · 이번 실행 변화: {"NEW": 1, "DISAPPEARED": 7}
 - 이 목록은 취재 단서이며 기사 후보 판정이 아닙니다. 모델 호출 없이 규칙으로만 만듭니다.
 - 접속 실패: URBAN_READING (HTTPError: HTTP Error 403: Forbidden). 이 출처는 직전 상태를 유지했고 변화 감지를 건너뛰었습니다.
 
-## 사라진 공고 (5건)
+## 사라진 공고 (11건)
 
 _관측 범위 안에 있던 공고가 목록에서 빠졌습니다. 삭제·철회·오류 정정 여부를 담당 부서에 확인해야 합니다._
 
+- [무연고 사망자 공고](https://www.seoul.go.kr/news/news_notice.do?bbsNo=277&nttNo=471884) — 고령사회대응과, 2026-12-11
+- [무연고 사망자 공고](https://www.seoul.go.kr/news/news_notice.do?bbsNo=277&nttNo=471885) — 고령사회대응과, 2026-12-11
+- [무연고 사망자 공고](https://www.seoul.go.kr/news/news_notice.do?bbsNo=277&nttNo=471886) — 고령사회대응과, 2026-12-14
+- [「2027년 정신질환자 주거지원사업 서비스제공기관」 보조사업자 선정심의 결과 공고](https://www.seoul.go.kr/news/news_notice.do?bbsNo=277&nttNo=471982) — 정신건강과, 2026-12-10
+- [종합건설사업자 행정처분(영업정지) 공고(제2026-3420호)](https://www.seoul.go.kr/news/news_notice.do?bbsNo=277&nttNo=471989) — 건설혁신담당관, 2026-12-10
+- [종합건설사업자 행정처분(영업정지) 공고(제2026-3419호)](https://www.seoul.go.kr/news/news_notice.do?bbsNo=277&nttNo=471990) — 건설혁신담당관, 2026-12-10
 - [상속인 없는 500만원 이하 재산의 처리 공고](https://www.seoul.go.kr/news/news_notice.do?bbsNo=277&nttNo=471921) — 정신건강과, 2026-12-11
 - [무연고 사망자 공고](https://www.seoul.go.kr/news/news_notice.do?bbsNo=277&nttNo=471979) — 고령사회대응과, 2026-12-11
 - [노원자원회수시설 민간위탁 적격자심의 결과 공고](https://www.seoul.go.kr/news/news_notice.do?bbsNo=277&nttNo=472108) — 자원회수시설과, 2026-12-14
@@ -37,4 +43,4 @@ _제목·본문에 감시 주제어(철회·모아타운·정비·임대·용적
 - [환경관리대행기관 지정취소(자진반납) 내역 공고](https://www.seoul.go.kr/news/news_notice.do?bbsNo=277&nttNo=472739) — 대기정책과, 2026-12-22 `철회·취소·폐지`
 - [필름식 자동차등록번호판 발급 수수료 조정 공고](https://www.seoul.go.kr/news/news_notice.do?bbsNo=277&nttNo=472309) — 택시정책과, 2026-12-16 `변경 · 요금·사용료`
 
-_주제어가 없거나 일상 행정 공고로 분류한 새 공고 16건은 목록에서 생략했습니다._
+_주제어가 없거나 일상 행정 공고로 분류한 새 공고 17건은 목록에서 생략했습니다._
