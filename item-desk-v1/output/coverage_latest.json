@@ -1,31 +1,29 @@
 {
  "schema": 1,
- "date": "2026-12-30",
+ "date": "2026-12-31",
  "model_calls": 0,
  "article_gate": "NOT_EVALUATED",
  "sources": {
   "MINUTES": {
    "status": "OK",
-   "count": 38,
-   "chars_total": 2400013,
-   "chars_excerpted": 218249,
-   "note": "전문 2,400,013자 중 발췌 218,249자(9%)"
+   "count": 34,
+   "chars_total": 1793073,
+   "chars_excerpted": 217075,
+   "note": "전문 1,793,073자 중 발췌 217,075자(12%)"
   },
   "NOTICE": {
    "status": "OK",
-   "count": 15,
+   "count": 17,
    "note": "접속 실패: URBAN_READING"
   },
   "LANDUSE": {
-   "status": "FAILED",
-   "count": 0,
-   "error": "URLError:",
-   "note": "URLError:"
+   "status": "OK",
+   "count": 0
   },
   "PLAN": {
    "status": "OK",
    "count": 0,
-   "note": "최근 14일 등록 63건 확인, 가장 최근 등록 2026-12-29, 고시에서 등록까지 보통 19일"
+   "note": "최근 14일 등록 61건 확인, 가장 최근 등록 2026-12-30, 고시에서 등록까지 보통 19일"
   },
   "DATA": {
    "status": "OK",
@@ -44,8 +42,8 @@
   },
   "PRESS": {
    "status": "OK",
-   "count": 47,
-   "note": "RSS 12개 신문, RSS가 없어 못 읽는 신문 14개 · 본문 17건 읽어 0건에서 대목 찾음 · 본문 안 읽음: 시정일보(robots로 막힘)"
+   "count": 60,
+   "note": "RSS 12개 신문, RSS가 없어 못 읽는 신문 14개 · 본문 40건 읽어 1건에서 대목 찾음 · 본문 안 읽음: 시정일보(robots로 막힘), 중랑신문(robots로 막힘)"
   },
   "AUDIT": {
    "status": "OK",
@@ -54,7 +52,7 @@
   },
   "SANCTION": {
    "status": "OK",
-   "count": 4,
+   "count": 1,
    "note": "최근 7일, 본문 확인 0건 · 안 읽음: seoulboard.seoul.go.kr(robots로 막힘)"
   },
   "RULING": {
@@ -74,16 +72,16 @@
   },
   "COMMUNITY": {
    "status": "OK",
-   "count": 3
+   "count": 5
   },
   "YOUTUBE": {
    "status": "OK",
    "count": 13,
-   "note": "분쟁 검색 영상 169개 중 서울의 장소와 다툼이 함께 나온 12개"
+   "note": "분쟁 검색 영상 177개 중 서울의 장소와 다툼이 함께 나온 12개"
   }
  },
- "themes_in_two_sources": 20,
- "name_matches": 19,
- "story_passages": 20,
- "body_passages": 15
+ "themes_in_two_sources": 13,
+ "name_matches": 10,
+ "story_passages": 8,
+ "body_passages": 16
 }
