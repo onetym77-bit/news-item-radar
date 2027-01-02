@@ -115,14 +115,14 @@
    "status": "NO_FINDING_TABLE"
   },
   "582717": {
-   "attempts": 1,
+   "attempts": 2,
    "body_read": null,
-   "body_tries": 1,
+   "body_tries": 2,
    "findings": [],
    "status": "NO_PDF"
   }
  },
- "community_runs": 9,
+ "community_runs": 10,
  "community_seen": [
   "67d6677e82ae9081",
   "16d5c208d17284e7",
@@ -605,7 +605,9 @@
   "1ba445f8aa6171cc",
   "2baf3af716e3fd62",
   "b81a8bcf0e084361",
-  "ff2b17cf29b3c5b6"
+  "ff2b17cf29b3c5b6",
+  "b935d80c8663a788",
+  "7a7b7c27e272727c"
  ],
  "press_seen": [
   "98e9fb76fc258685",
@@ -1134,7 +1136,40 @@
   "592018da07f4fdd3",
   "f8b270d4216b3a60",
   "259687fc678fb4aa",
-  "a9605a072a4822e3"
+  "a9605a072a4822e3",
+  "8f774bceac80bef4",
+  "32b14597a1a4ed07",
+  "7fa93c51a3643905",
+  "59d66a0bfa402a5b",
+  "ecd80b537912ff68",
+  "e2c759fa7ec882ad",
+  "1aa3bdde6cdb5f0a",
+  "f4a7f29c3df24058",
+  "e53c20c82b9bb9a1",
+  "6ac2187c65694c10",
+  "d1a8a169a8d43b0d",
+  "35eb69d2ba56dc9f",
+  "8968a07b65555536",
+  "b6c8ee4fdf23cc4f",
+  "6b12e90c704dda2c",
+  "c85aeacba896e00f",
+  "a9a800ce15ec6cfe",
+  "f5d0eadea5d7007c",
+  "fd19c02713112511",
+  "b910fc3241477e42",
+  "bbcf9d81fbbe3ba9",
+  "f1d998e9d040d61c",
+  "7c9fbc8a8d43a7e7",
+  "0c842870c7a2bbae",
+  "b42d913505a971e5",
+  "e186df066544c922",
+  "9831f2f309977299",
+  "456f29f92f83fb9e",
+  "8c0d05f36a1fdab0",
+  "9ffd44e366ca272b",
+  "07e30b714a137de4",
+  "f694bb5c21116466",
+  "3329ca312b129182"
  ],
  "schema": 1
 }

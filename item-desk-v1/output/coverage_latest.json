@@ -1,15 +1,15 @@
 {
  "schema": 1,
- "date": "2027-01-01",
+ "date": "2027-01-02",
  "model_calls": 0,
  "article_gate": "NOT_EVALUATED",
  "sources": {
   "MINUTES": {
    "status": "OK",
-   "count": 32,
-   "chars_total": 989803,
-   "chars_excerpted": 197856,
-   "note": "전문 989,803자 중 발췌 197,856자(20%)"
+   "count": 21,
+   "chars_total": 805924,
+   "chars_excerpted": 168274,
+   "note": "전문 805,924자 중 발췌 168,274자(21%)"
   },
   "NOTICE": {
    "status": "OK",
@@ -23,7 +23,7 @@
   "PLAN": {
    "status": "OK",
    "count": 0,
-   "note": "최근 14일 등록 65건 확인, 가장 최근 등록 2026-12-31, 고시에서 등록까지 보통 19일"
+   "note": "최근 14일 등록 66건 확인, 가장 최근 등록 2027-01-01, 고시에서 등록까지 보통 19일"
   },
   "DATA": {
    "status": "OK",
@@ -42,8 +42,8 @@
   },
   "PRESS": {
    "status": "OK",
-   "count": 60,
-   "note": "RSS 12개 신문, RSS가 없어 못 읽는 신문 14개 · 본문 29건 읽어 1건에서 대목 찾음 · 본문 안 읽음: 시정일보(robots로 막힘), 중랑신문(robots로 막힘)"
+   "count": 33,
+   "note": "RSS 12개 신문, RSS가 없어 못 읽는 신문 14개 · 본문 16건 읽어 0건에서 대목 찾음 · 본문 안 읽음: 시정일보(robots로 막힘), 중랑신문(robots로 막힘)"
   },
   "AUDIT": {
    "status": "OK",
@@ -65,21 +65,23 @@
    "count": 1
   },
   "COMPLAINT_CASE": {
-   "status": "OK",
-   "count": 10
+   "status": "FAILED",
+   "count": 0,
+   "error": "URLError:",
+   "note": "URLError:"
   },
   "COMMUNITY": {
    "status": "OK",
-   "count": 5
+   "count": 2
   },
   "YOUTUBE": {
    "status": "OK",
    "count": 13,
-   "note": "분쟁 검색 영상 196개 중 서울의 장소와 다툼이 함께 나온 12개"
+   "note": "분쟁 검색 영상 200개 중 서울의 장소와 다툼이 함께 나온 12개"
   }
  },
- "themes_in_two_sources": 14,
- "name_matches": 27,
- "story_passages": 7,
- "body_passages": 1
+ "themes_in_two_sources": 11,
+ "name_matches": 15,
+ "story_passages": 2,
+ "body_passages": 0
 }
